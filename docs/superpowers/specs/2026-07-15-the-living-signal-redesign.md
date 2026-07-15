@@ -1,7 +1,7 @@
 # The Living Signal — Homepage Redesign Specification
 
 Date: 2026-07-15  
-Status: Approved visual direction; awaiting written-spec review  
+Status: Approved written specification
 Applies to: The Thoughtful Feed homepage and shared motion language
 
 ## 1. Relationship to the Base Specification
