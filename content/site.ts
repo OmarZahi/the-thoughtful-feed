@@ -13,6 +13,7 @@ export const primaryNavigation: NavigationItem[] = [
   { label: "Funders & partners", href: "/partners" },
   { label: "Impact", href: "/impact" },
   { label: "About", href: "/about" },
+  { label: "FAQ", href: "/faq" },
 ];
 
 export const audienceActions: AudienceAction[] = [
