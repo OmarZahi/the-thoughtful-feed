@@ -54,7 +54,11 @@ export function AudiencePathways() {
         </div>
         <div className="pathway-grid">
           {pathways.map((pathway) => (
-            <article key={pathway.audience} className="pathway-card">
+            <article
+              key={pathway.audience}
+              className="pathway-card"
+              data-branch={pathway.audience}
+            >
               <div className="pathway-card__top">
                 <span>{pathway.number}</span>
                 <p>{pathway.audience}</p>

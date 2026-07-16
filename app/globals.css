@@ -513,58 +513,6 @@ summary:focus-visible {
   text-transform: uppercase;
 }
 
-.page-hero__signal {
-  position: absolute;
-  width: min(48vw, 680px);
-  aspect-ratio: 1;
-  right: -10vw;
-  top: 8vh;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 50%;
-  animation: orbit 36s linear infinite;
-}
-
-.page-hero__signal::before,
-.page-hero__signal::after {
-  content: "";
-  position: absolute;
-  inset: 15%;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 50%;
-}
-
-.page-hero__signal::after {
-  inset: 32%;
-}
-
-.page-hero__signal i {
-  position: absolute;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--violet);
-  box-shadow: 0 0 32px var(--violet);
-}
-
-.page-hero__signal i:nth-child(1) {
-  left: 10%;
-  top: 25%;
-}
-
-.page-hero__signal i:nth-child(2) {
-  right: 18%;
-  top: 12%;
-  background: var(--mint);
-  box-shadow: 0 0 32px var(--mint);
-}
-
-.page-hero__signal i:nth-child(3) {
-  right: 5%;
-  bottom: 30%;
-  background: var(--coral);
-  box-shadow: 0 0 32px var(--coral);
-}
-
 .content-section {
   padding-block: 120px;
 }
@@ -1121,11 +1069,6 @@ summary:focus-visible {
 
   .page-hero h1 {
     font-size: clamp(51px, 15vw, 78px);
-  }
-
-  .page-hero__signal {
-    width: 100vw;
-    right: -55vw;
   }
 
   .content-section {
@@ -2329,6 +2272,64 @@ summary:focus-visible {
   width: 100vw;
   height: 100svh;
   opacity: 0.88;
+}
+
+.page-hero .neural-field--accent {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(58vw, 820px);
+  height: 100%;
+  opacity: 0.62;
+  mask-image: linear-gradient(90deg, transparent, black 35%);
+}
+
+.neural-hub::before {
+  content: "";
+  position: absolute;
+  width: 72%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border: 1px solid rgba(174, 242, 207, 0.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 38px rgba(174, 242, 207, 0.025),
+    0 0 70px rgba(174, 242, 207, 0.08);
+  pointer-events: none;
+}
+
+.pathway-card[data-branch] {
+  position: relative;
+}
+
+.pathway-card[data-branch]::before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 90px;
+  left: 50%;
+  top: -90px;
+  background: linear-gradient(transparent, rgba(145, 215, 255, 0.48));
+  pointer-events: none;
+}
+
+.pathway-card[data-branch="Funders + partners"]::before {
+  background: linear-gradient(transparent, rgba(140, 108, 255, 0.55));
+}
+
+.pathway-card[data-branch="Educators + specialists"]::before {
+  background: linear-gradient(transparent, rgba(174, 242, 207, 0.58));
+}
+
+@media (max-width: 680px) {
+  .page-hero .neural-field--accent {
+    width: 100%;
+    opacity: 0.42;
+  }
+
+  .pathway-card[data-branch]::before {
+    display: none;
+  }
 }
 
 .attention-hero,

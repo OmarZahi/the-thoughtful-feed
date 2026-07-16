@@ -15,7 +15,7 @@ export function FirstYearGoals() {
         </div>
         <div className="first-year__targets">
           {homeContent.targets.map((target, index) => (
-            <article key={target.label}>
+            <article key={target.label} className="neural-hub">
               <span className="first-year__status">First-year target</span>
               <strong>{target.value}</strong>
               <h3>{target.label}</h3>

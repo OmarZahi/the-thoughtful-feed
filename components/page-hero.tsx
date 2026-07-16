@@ -1,3 +1,5 @@
+import { NeuralPageAccent } from "./neural-page-accent";
+
 type PageHeroProps = {
   eyebrow: string;
   title: string;
@@ -8,11 +10,7 @@ type PageHeroProps = {
 export function PageHero({ eyebrow, title, body, accent }: PageHeroProps) {
   return (
     <header className="page-hero">
-      <div className="page-hero__signal" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </div>
+      <NeuralPageAccent />
       <div className="site-shell page-hero__content">
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>

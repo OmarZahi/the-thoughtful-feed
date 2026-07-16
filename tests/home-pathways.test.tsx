@@ -25,5 +25,7 @@ describe("homepage goals and pathways", () => {
     );
     expect(screen.getByText("Curriculum development council")).toBeVisible();
     expect(screen.getByText("Founder, team, and advisors")).toBeVisible();
+    expect(document.querySelectorAll(".neural-hub")).toHaveLength(2);
+    expect(document.querySelectorAll(".pathway-card[data-branch]")).toHaveLength(3);
   });
 });
