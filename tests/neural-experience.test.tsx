@@ -289,6 +289,60 @@ describe("NeuralExperience", () => {
     expect(context?.lineTo).not.toHaveBeenCalled();
   });
 
+  it("ignores pointer connections in reduced-motion mode", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1_000);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
+    const { container, rerender } = render(
+      <NeuralField scene={scene} reducedMotion={false} variant="accent" />,
+    );
+    const canvas = container.querySelector("canvas")!;
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 100,
+      width: 200,
+      height: 100,
+      toJSON: () => ({}),
+    });
+    const target = buildNeuralNetwork(22, 31).nodes[0];
+    fireEvent.pointerMove(canvas, {
+      clientX: target.x * 200,
+      clientY: target.y * 100,
+    });
+    vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0](1_000);
+    const context = canvas.getContext("2d")!;
+    expect(context.lineTo).toHaveBeenCalled();
+    vi.mocked(context.lineTo).mockClear();
+    vi.mocked(context.arc).mockClear();
+
+    rerender(<NeuralField scene={scene} reducedMotion variant="accent" />);
+
+    expect(context.lineTo).not.toHaveBeenCalled();
+    const staticNodeX = vi.mocked(context.arc).mock.calls[0][0];
+    expect(staticNodeX).toBeCloseTo(target.x * 200);
+    vi.mocked(context.lineTo).mockClear();
+    vi.mocked(context.arc).mockClear();
+
+    fireEvent.pointerMove(canvas, {
+      clientX: target.x * 200,
+      clientY: target.y * 100,
+    });
+    rerender(
+      <NeuralField
+        scene={{ ...scene, pathStrength: 1 }}
+        reducedMotion
+        variant="accent"
+      />,
+    );
+
+    expect(context.lineTo).not.toHaveBeenCalled();
+    expect(vi.mocked(context.arc).mock.calls[0][0]).toBeCloseTo(staticNodeX);
+  });
+
   it("suspends animation frames while the document is hidden", () => {
     let hidden = true;
     const hiddenState = vi.spyOn(document, "hidden", "get").mockImplementation(() => hidden);

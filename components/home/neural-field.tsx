@@ -35,6 +35,9 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
     const currentContext = canvas.getContext("2d");
     if (!currentContext) return;
     const context: CanvasRenderingContext2D = currentContext;
+    if (reducedMotion) {
+      pointerRef.current = { x: 0.5, y: 0.5, lastActiveAt: null };
+    }
 
     const densityQuery = matchMedia("(max-width: 700px)");
     let compact = densityQuery.matches;
@@ -106,7 +109,7 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
 
       const pointer = pointerRef.current;
       const pointerStrength =
-        pointer.lastActiveAt === null
+        reducedMotion || pointer.lastActiveAt === null
           ? 0
           : Math.max(
               0,
@@ -132,7 +135,7 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
 
       for (const node of network.nodes) {
         const jitter = reducedMotion ? 0 : Math.sin(time * 0.7 + node.phase) * 9 * state.jitter;
-        const pointerPull = (pointer.x - 0.5) * 16 * node.depth;
+        const pointerPull = reducedMotion ? 0 : (pointer.x - 0.5) * 16 * node.depth;
         const x = node.x * width + jitter + pointerPull;
         const y =
           node.y * height + Math.cos(time * 0.6 + node.phase) * 7 * state.jitter;
@@ -199,16 +202,20 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
 
     resize();
     addEventListener("resize", resize);
-    addEventListener("pointermove", move, { passive: true });
-    addEventListener("pointerleave", leave);
+    if (!reducedMotion) {
+      addEventListener("pointermove", move, { passive: true });
+      addEventListener("pointerleave", leave);
+    }
     document.addEventListener("visibilitychange", visibility);
     schedule();
 
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
       removeEventListener("resize", resize);
-      removeEventListener("pointermove", move);
-      removeEventListener("pointerleave", leave);
+      if (!reducedMotion) {
+        removeEventListener("pointermove", move);
+        removeEventListener("pointerleave", leave);
+      }
       document.removeEventListener("visibilitychange", visibility);
       if (staticDrawRef.current === drawStatic) staticDrawRef.current = null;
     };
