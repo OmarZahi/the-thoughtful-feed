@@ -19,5 +19,8 @@ describe("attention hero", () => {
     expect(
       screen.getByRole("link", { name: "Bring it to your school" }),
     ).toHaveAttribute("href", "/schools#inquiry");
+    expect(document.querySelector(".neural-experience")).toBeInTheDocument();
+    expect(document.querySelector("canvas.neural-field--journey")).toBeInTheDocument();
+    expect(screen.getByText("Inside the network")).toBeVisible();
   });
 });

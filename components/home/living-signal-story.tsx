@@ -1,27 +1,26 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useHomeScene } from "../../hooks/use-home-scene";
 import { DraggableSignal } from "./draggable-signal";
+import { useNeuralExperience } from "./neural-experience";
 import { PauseExperience } from "./pause-experience";
-import { SignalField } from "./signal-field";
 
 export function LivingSignalStory() {
   const sectionRef = useRef<HTMLElement>(null);
   const scene = useHomeScene(sectionRef, 0.14, 0.429);
-  const [manuallyPaused, setManuallyPaused] = useState(false);
+  const neural = useNeuralExperience();
   const inPauseScene = scene.id === "pause" || scene.reducedMotion;
-  const paused = manuallyPaused || inPauseScene;
+  const paused = neural.paused || inPauseScene;
 
   return (
     <section
       className="living-story"
       ref={sectionRef}
-      data-scene={inPauseScene ? "pause" : "noise"}
+      data-scene={paused ? "pause" : "noise"}
       aria-labelledby="living-story-title"
     >
       <div className="living-story__sticky">
-        <SignalField intensity={inPauseScene ? 0.25 : 1.45} paused={paused} />
         <div className="site-shell living-story__grid">
           <div className="living-story__copy">
             <p className="eyebrow">From reaction to intention</p>
@@ -37,7 +36,7 @@ export function LivingSignalStory() {
               <span aria-hidden="true">Move the signal</span>
             </div>
           </div>
-          <PauseExperience onPauseChange={setManuallyPaused} />
+          <PauseExperience onPauseChange={neural.setPaused} />
         </div>
         <div className="living-story__progress" aria-hidden="true">
           <i style={{ transform: `scaleX(${scene.sectionProgress})` }} />

@@ -1,13 +1,12 @@
 import { homeContent } from "../../content/home";
-import { SignalField } from "./signal-field";
 
 export function AttentionHero() {
   return (
     <section className="attention-hero scene" aria-labelledby="attention-title">
-      <SignalField />
-      <div className="hero-orbit hero-orbit--one" aria-hidden="true" />
-      <div className="hero-orbit hero-orbit--two" aria-hidden="true" />
       <div className="site-shell attention-hero__content">
+        <span className="neural-entry" aria-hidden="true">
+          <i /> Inside the network
+        </span>
         <p className="eyebrow">{homeContent.hero.eyebrow}</p>
         <h1 id="attention-title" aria-label={homeContent.hero.title}>
           <span>Your attention</span>
