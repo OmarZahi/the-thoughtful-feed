@@ -1,13 +1,187 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { buildNeuralNetwork } from "../../lib/motion/neural-model";
 import type { NeuralSceneState } from "../../lib/motion/neural-scene-state";
 
-export function NeuralField({
-  variant,
-}: {
+type NeuralFieldProps = {
   scene: NeuralSceneState;
   reducedMotion: boolean;
   variant: "journey" | "accent";
-}) {
-  return <canvas className={`neural-field neural-field--${variant}`} aria-hidden="true" />;
+};
+
+const colors = {
+  signal: "145, 215, 255",
+  pressure: "255, 118, 95",
+  clarity: "174, 242, 207",
+};
+
+export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef(scene);
+  const pointerRef = useRef({ x: 0.5, y: 0.5 });
+  const staticDrawRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    sceneRef.current = scene;
+    if (reducedMotion) staticDrawRef.current?.();
+  }, [reducedMotion, scene]);
+
+  useEffect(() => {
+    const currentCanvas = canvasRef.current;
+    if (!currentCanvas) return;
+    const canvas: HTMLCanvasElement = currentCanvas;
+    const currentContext = canvas.getContext("2d");
+    if (!currentContext) return;
+    const context: CanvasRenderingContext2D = currentContext;
+
+    const compact = matchMedia("(max-width: 700px)").matches;
+    const count = variant === "accent" ? (compact ? 13 : 22) : compact ? 34 : 68;
+    const network = buildNeuralNetwork(count, variant === "accent" ? 31 : 17);
+    let frame: number | null = null;
+    let visible = !document.hidden;
+    const started = performance.now();
+
+    function schedule() {
+      if (!reducedMotion && visible && frame === null) {
+        frame = requestAnimationFrame(draw);
+      }
+    }
+
+    function draw(now: number) {
+      frame = null;
+      if (!reducedMotion && !visible) return;
+
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const state = sceneRef.current;
+      const time = reducedMotion ? 0 : (now - started) / 1000;
+      context.clearRect(0, 0, width, height);
+      context.save();
+
+      for (const branch of network.branches) {
+        const from = network.nodes[branch.from];
+        const to = network.nodes[branch.to];
+        const strength = 0.12 + state.pathStrength * 0.34;
+        context.beginPath();
+        context.moveTo(from.x * width, from.y * height);
+        context.quadraticCurveTo(
+          branch.controlX * width,
+          branch.controlY * height,
+          to.x * width,
+          to.y * height,
+        );
+        context.lineWidth = branch.width * (0.8 + state.pathStrength);
+        context.strokeStyle = `rgba(145, 215, 255, ${strength})`;
+        context.stroke();
+
+        if (!reducedMotion && visible) {
+          const pulse = (branch.phase + time * branch.speed * state.pulseSpeed) % 1;
+          const oneMinus = 1 - pulse;
+          const x =
+            oneMinus * oneMinus * from.x +
+            2 * oneMinus * pulse * branch.controlX +
+            pulse * pulse * to.x;
+          const y =
+            oneMinus * oneMinus * from.y +
+            2 * oneMinus * pulse * branch.controlY +
+            pulse * pulse * to.y;
+          context.beginPath();
+          context.arc(
+            x * width,
+            y * height,
+            1.3 + state.pathStrength * 2.2,
+            0,
+            Math.PI * 2,
+          );
+          context.fillStyle = `rgba(174, 242, 207, ${0.38 + state.pathStrength * 0.5})`;
+          context.fill();
+        }
+      }
+
+      const pointer = pointerRef.current;
+      const closest = network.nodes.reduce(
+        (best, node) => {
+          const distance = Math.hypot(node.x - pointer.x, node.y - pointer.y);
+          return distance < best.distance ? { node, distance } : best;
+        },
+        { node: network.nodes[0], distance: Number.POSITIVE_INFINITY },
+      );
+      if (closest.distance < 0.22) {
+        context.beginPath();
+        context.moveTo(closest.node.x * width, closest.node.y * height);
+        context.lineTo(pointer.x * width, pointer.y * height);
+        context.lineWidth = 0.8 + state.pathStrength;
+        context.strokeStyle = `rgba(174, 242, 207, ${0.1 + state.pathStrength * 0.34})`;
+        context.stroke();
+      }
+
+      for (const node of network.nodes) {
+        const jitter = reducedMotion ? 0 : Math.sin(time * 0.7 + node.phase) * 9 * state.jitter;
+        const pointerPull = (pointer.x - 0.5) * 16 * node.depth;
+        const x = node.x * width + jitter + pointerPull;
+        const y =
+          node.y * height + Math.cos(time * 0.6 + node.phase) * 7 * state.jitter;
+        const hue = node.hue === "pressure" && state.pressure < 0.25 ? "clarity" : node.hue;
+        context.beginPath();
+        context.arc(x, y, node.radius * node.depth, 0, Math.PI * 2);
+        context.fillStyle = `rgba(${colors[hue]}, ${0.28 + node.depth * 0.45})`;
+        context.shadowBlur = 15 + node.depth * 18;
+        context.shadowColor = `rgba(${colors[hue]}, 0.55)`;
+        context.fill();
+      }
+
+      context.restore();
+      schedule();
+    }
+
+    const drawStatic = () => draw(started);
+    staticDrawRef.current = reducedMotion ? drawStatic : null;
+
+    function resize() {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = canvas.clientWidth * ratio;
+      canvas.height = canvas.clientHeight * ratio;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (reducedMotion) draw(started);
+    }
+
+    function move(event: PointerEvent) {
+      pointerRef.current = {
+        x: event.clientX / innerWidth,
+        y: event.clientY / innerHeight,
+      };
+    }
+
+    function visibility() {
+      visible = !document.hidden;
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+      }
+      schedule();
+    }
+
+    resize();
+    addEventListener("resize", resize);
+    addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("visibilitychange", visibility);
+    schedule();
+
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      removeEventListener("resize", resize);
+      removeEventListener("pointermove", move);
+      document.removeEventListener("visibilitychange", visibility);
+      if (staticDrawRef.current === drawStatic) staticDrawRef.current = null;
+    };
+  }, [reducedMotion, variant]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className={`neural-field neural-field--${variant}`}
+      aria-hidden="true"
+    />
+  );
 }
