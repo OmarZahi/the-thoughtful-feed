@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { audienceActions, primaryNavigation, siteMeta } from "../content/site";
 
 export function SiteHeader() {
@@ -7,12 +8,12 @@ export function SiteHeader() {
         Skip to content
       </a>
       <div className="site-shell site-header__inner">
-        <a className="brand" href="/" aria-label={`${siteMeta.name} home`}>
+        <Link className="brand" href="/" aria-label={`${siteMeta.name} home`}>
           <span className="brand__mark" aria-hidden="true">
             <i />
           </span>
           <span>{siteMeta.name}</span>
-        </a>
+        </Link>
         <nav className="desktop-nav" aria-label="Primary">
           {primaryNavigation.map((item) => (
             <a key={item.href} href={item.href}>
