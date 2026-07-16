@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 import { homeContent } from "../../content/home";
+import { useNeuralExperience } from "./neural-experience";
 
 export function LessonScenario() {
   const [choiceId, setChoiceId] = useState<string | null>(null);
+  const neural = useNeuralExperience();
   const selected = homeContent.lesson.choices.find((choice) => choice.id === choiceId);
+  const choose = (choiceId: string) => {
+    setChoiceId(choiceId);
+    neural.setChoice(choiceId === "pause" ? "thoughtful" : "reactive");
+  };
 
   return (
     <section className="lesson-lab" aria-labelledby="lesson-lab-title">
@@ -31,6 +37,11 @@ export function LessonScenario() {
               </span>
               <i>•••</i>
             </div>
+            <div className="synaptic-fork" aria-hidden="true">
+              <i />
+              <span />
+              <span />
+            </div>
             <p>{homeContent.lesson.scenario}</p>
             <div className="scenario-card__pulse" aria-hidden="true">
               <span />
@@ -48,7 +59,7 @@ export function LessonScenario() {
                 className="lesson-choice"
                 aria-label={choice.label}
                 data-selected={choice.id === choiceId}
-                onClick={() => setChoiceId(choice.id)}
+                onClick={() => choose(choice.id)}
               >
                 <span>0{index + 1}</span>
                 {choice.label}

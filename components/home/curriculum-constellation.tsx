@@ -44,7 +44,12 @@ export function CurriculumConstellation() {
           aria-label={`Grades ${gradeBand} curriculum examples`}
         >
           {homeContent.capabilities.map((capability, index) => (
-            <article key={capability.id} className="constellation-node">
+            <article
+              key={capability.id}
+              className="constellation-node"
+              data-pathway={capability.id}
+              data-active-grade={gradeBand}
+            >
               <span>0{index + 1}</span>
               <div className="constellation-node__dot" aria-hidden="true" />
               <h3>{capability.title}</h3>

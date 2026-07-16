@@ -2396,3 +2396,75 @@ summary:focus-visible {
     opacity: 0.58;
   }
 }
+
+.synaptic-fork {
+  height: 120px;
+  position: relative;
+  margin: 28px 0;
+}
+
+.synaptic-fork::before,
+.synaptic-fork::after,
+.synaptic-fork span {
+  content: "";
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(145, 215, 255, 0.15), rgba(145, 215, 255, 0.9));
+  transform-origin: left;
+}
+
+.synaptic-fork::before {
+  width: 48%;
+  left: 4%;
+  top: 50%;
+}
+
+.synaptic-fork span:nth-of-type(1) {
+  width: 42%;
+  left: 50%;
+  top: 50%;
+  rotate: -20deg;
+}
+
+.synaptic-fork span:nth-of-type(2) {
+  width: 42%;
+  left: 50%;
+  top: 50%;
+  rotate: 20deg;
+}
+
+.synaptic-fork i {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  left: calc(50% - 6px);
+  top: calc(50% - 6px);
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 25px var(--coral);
+}
+
+.neural-experience[data-choice="thoughtful"] .synaptic-fork i {
+  background: var(--mint);
+  box-shadow: 0 0 30px var(--mint);
+}
+
+.neural-experience[data-choice="reactive"] .synaptic-fork span {
+  animation: neural-scatter 0.8s infinite alternate ease-in-out;
+}
+
+.constellation-node::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border-radius: inherit;
+  border: 1px solid rgba(145, 215, 255, 0.08);
+  pointer-events: none;
+}
+
+@keyframes neural-scatter {
+  to {
+    opacity: 0.28;
+    transform: scaleX(0.72);
+  }
+}
