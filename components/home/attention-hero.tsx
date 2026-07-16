@@ -1,8 +1,10 @@
 import { homeContent } from "../../content/home";
+import { SignalField } from "./signal-field";
 
 export function AttentionHero() {
   return (
     <section className="attention-hero scene" aria-labelledby="attention-title">
+      <SignalField />
       <div className="hero-orbit hero-orbit--one" aria-hidden="true" />
       <div className="hero-orbit hero-orbit--two" aria-hidden="true" />
       <div className="site-shell attention-hero__content">
