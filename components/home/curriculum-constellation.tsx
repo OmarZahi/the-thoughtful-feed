@@ -1,11 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { homeContent } from "../../content/home";
 import type { GradeBand } from "../../content/types";
 
 export function CurriculumConstellation() {
   const [gradeBand, setGradeBand] = useState<GradeBand>("4–5");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const activateTab = (index: number) => {
+    const band = homeContent.gradeBands[index];
+    if (!band) return;
+    setGradeBand(band);
+    tabRefs.current[index]?.focus();
+  };
 
   return (
     <section className="curriculum-constellation" aria-labelledby="constellation-title">
@@ -21,15 +29,36 @@ export function CurriculumConstellation() {
             role="tablist"
             aria-label="Curriculum grade band"
           >
-            {homeContent.gradeBands.map((band) => (
+            {homeContent.gradeBands.map((band, index) => (
               <button
                 key={band}
                 id={`grade-${band}`}
+                ref={(element) => {
+                  tabRefs.current[index] = element;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={gradeBand === band}
                 aria-controls="grade-panel"
+                tabIndex={gradeBand === band ? 0 : -1}
                 onClick={() => setGradeBand(band)}
+                onKeyDown={(event) => {
+                  let nextIndex: number | null = null;
+                  if (event.key === "ArrowLeft") {
+                    nextIndex =
+                      (index - 1 + homeContent.gradeBands.length) %
+                      homeContent.gradeBands.length;
+                  } else if (event.key === "ArrowRight") {
+                    nextIndex = (index + 1) % homeContent.gradeBands.length;
+                  } else if (event.key === "Home") {
+                    nextIndex = 0;
+                  } else if (event.key === "End") {
+                    nextIndex = homeContent.gradeBands.length - 1;
+                  }
+                  if (nextIndex === null) return;
+                  event.preventDefault();
+                  activateTab(nextIndex);
+                }}
               >
                 Grades {band}
               </button>
@@ -41,7 +70,7 @@ export function CurriculumConstellation() {
           className="constellation-grid"
           id="grade-panel"
           role="tabpanel"
-          aria-label={`Grades ${gradeBand} curriculum examples`}
+          aria-labelledby={`grade-${gradeBand}`}
         >
           {homeContent.capabilities.map((capability, index) => (
             <article

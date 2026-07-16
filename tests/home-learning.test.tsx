@@ -48,4 +48,40 @@ describe("homepage learning sections", () => {
         .every((article) => article.hasAttribute("data-pathway")),
     ).toBe(true);
   });
+
+  it("uses roving tab stops and arrow keys across curriculum grade bands", () => {
+    render(<CurriculumConstellation />);
+    const tabs = screen.getAllByRole("tab");
+    const panel = screen.getByRole("tabpanel");
+
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1]);
+    expect(panel).toHaveAttribute("aria-labelledby", tabs[0].id);
+    tabs[0].focus();
+    fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
+
+    expect(tabs[1]).toHaveFocus();
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, 0, -1]);
+    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
+    expect(panel).toHaveAttribute("aria-labelledby", tabs[1].id);
+
+    fireEvent.keyDown(tabs[1], { key: "ArrowLeft" });
+    expect(tabs[0]).toHaveFocus();
+    fireEvent.keyDown(tabs[0], { key: "ArrowLeft" });
+    expect(tabs[2]).toHaveFocus();
+    expect(tabs[2]).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("supports Home and End navigation for curriculum grade tabs", () => {
+    render(<CurriculumConstellation />);
+    const tabs = screen.getAllByRole("tab");
+
+    tabs[0].focus();
+    fireEvent.keyDown(tabs[0], { key: "End" });
+    expect(tabs[2]).toHaveFocus();
+    expect(tabs[2]).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(tabs[2], { key: "Home" });
+    expect(tabs[0]).toHaveFocus();
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  });
 });

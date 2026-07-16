@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNeuralNetwork } from "../lib/motion/neural-model";
+import { buildNeuralNetwork, getPrimaryPath } from "../lib/motion/neural-model";
 
 describe("buildNeuralNetwork", () => {
   it("creates a deterministic normalized network", () => {
@@ -22,5 +22,33 @@ describe("buildNeuralNetwork", () => {
       expect(branch.controlY).toBeGreaterThanOrEqual(0);
       expect(branch.controlY).toBeLessThanOrEqual(1);
     }
+  });
+
+  it.each([
+    [68, 17],
+    [34, 17],
+    [22, 31],
+    [13, 31],
+  ])("selects a deterministic connected primary path for %i nodes", (count, seed) => {
+    const network = buildNeuralNetwork(count, seed);
+    const primaryPath = getPrimaryPath(network);
+    const selected = network.branches.filter((branch) => primaryPath.has(branch.id));
+    const pathNodes = new Set(selected.flatMap((branch) => [branch.from, branch.to]));
+    const reached = new Set<number>();
+    const queue = selected[0] ? [selected[0].from] : [];
+
+    while (queue.length > 0) {
+      const nodeId = queue.shift();
+      if (nodeId === undefined || reached.has(nodeId)) continue;
+      reached.add(nodeId);
+      for (const branch of selected) {
+        if (branch.from === nodeId && !reached.has(branch.to)) queue.push(branch.to);
+        if (branch.to === nodeId && !reached.has(branch.from)) queue.push(branch.from);
+      }
+    }
+
+    expect(primaryPath).toEqual(getPrimaryPath(buildNeuralNetwork(count, seed)));
+    expect(primaryPath.size).toBeGreaterThan(0);
+    expect(reached).toEqual(pathNodes);
   });
 });

@@ -188,48 +188,6 @@ summary:focus-visible {
   pointer-events: none;
 }
 
-.hero-orbit {
-  position: absolute;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 50%;
-  right: -10vw;
-  top: 7vh;
-  pointer-events: none;
-}
-
-.hero-orbit::after {
-  content: "";
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--mint);
-  box-shadow: 0 0 34px var(--mint);
-  left: 12%;
-  top: 17%;
-}
-
-.hero-orbit--one {
-  width: min(66vw, 900px);
-  aspect-ratio: 1;
-  animation: orbit 30s linear infinite;
-}
-
-.hero-orbit--two {
-  width: min(45vw, 620px);
-  aspect-ratio: 1;
-  right: 2vw;
-  top: 20vh;
-  animation: orbit 22s linear infinite reverse;
-}
-
-.hero-orbit--two::after {
-  background: var(--coral);
-  box-shadow: 0 0 34px var(--coral);
-  left: 73%;
-  top: 82%;
-}
-
 .attention-hero__content {
   position: relative;
   z-index: 2;
@@ -390,16 +348,6 @@ summary:focus-visible {
 
   .attention-hero h1 {
     font-size: clamp(64px, 18vw, 116px);
-  }
-
-  .hero-orbit--one {
-    width: 110vw;
-    right: -48vw;
-  }
-
-  .hero-orbit--two {
-    width: 75vw;
-    right: -28vw;
   }
 
   .site-footer__grid {

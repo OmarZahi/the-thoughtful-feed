@@ -14,6 +14,51 @@ const scene: NeuralSceneState = {
   pulseSpeed: 0.8,
 };
 
+type DrawSnapshot = {
+  curves: unknown[][];
+  pulses: unknown[][];
+  lineWidths: number[];
+};
+
+function drawScene(nextScene: NeuralSceneState): DrawSnapshot {
+  const { container, unmount } = render(
+    <NeuralField scene={nextScene} reducedMotion={false} variant="journey" />,
+  );
+  const context = container.querySelector("canvas")?.getContext("2d");
+  if (!context) throw new Error("Expected a canvas context");
+  const originalLineWidth = Object.getOwnPropertyDescriptor(context, "lineWidth");
+  const lineWidths: number[] = [];
+  let lineWidth = context.lineWidth;
+  Object.defineProperty(context, "lineWidth", {
+    configurable: true,
+    get: () => lineWidth,
+    set: (value: number) => {
+      lineWidth = value;
+      lineWidths.push(value);
+    },
+  });
+
+  const draw = vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0];
+  draw?.(1_500);
+  const snapshot = {
+    curves: vi.mocked(context.quadraticCurveTo).mock.calls.map((call) => [...call]),
+    pulses: vi.mocked(context.arc).mock.calls.slice(0, 8).map((call) => [...call]),
+    lineWidths: [...lineWidths],
+  };
+
+  unmount();
+  if (originalLineWidth) {
+    Object.defineProperty(context, "lineWidth", originalLineWidth);
+  }
+  vi.mocked(context.quadraticCurveTo).mockClear();
+  vi.mocked(context.arc).mockClear();
+  vi.mocked(context.moveTo).mockClear();
+  vi.mocked(context.lineTo).mockClear();
+  vi.mocked(context.stroke).mockClear();
+  vi.mocked(context.fill).mockClear();
+  return snapshot;
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -147,6 +192,34 @@ describe("NeuralExperience", () => {
 
     expect(context?.clearRect).toHaveBeenCalledTimes(2);
     expect(requestAnimationFrame).not.toHaveBeenCalled();
+  });
+
+  it("scatters reactive branch geometry and pulse routes relative to a thoughtful scene", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1_000);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(240);
+    const thoughtful = drawScene({ ...scene, pathStrength: 1, scatter: 0 });
+    const reactive = drawScene({ ...scene, pathStrength: 1, scatter: 1 });
+
+    expect(reactive.curves).not.toEqual(thoughtful.curves);
+    expect(reactive.pulses).not.toEqual(thoughtful.pulses);
+  });
+
+  it("strengthens a primary thoughtful pathway while quieting non-primary branches", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1_000);
+    const thoughtful = drawScene({ ...scene, pathStrength: 1, scatter: 0 });
+    const reactive = drawScene({ ...scene, pathStrength: 1, scatter: 1 });
+
+    expect(
+      thoughtful.lineWidths.some(
+        (width, index) => width > reactive.lineWidths[index] * 1.3,
+      ),
+    ).toBe(true);
+    expect(
+      thoughtful.lineWidths.some(
+        (width, index) => width < reactive.lineWidths[index] * 0.8,
+      ),
+    ).toBe(true);
   });
 
   it("normalizes pointer coordinates to the canvas bounds", () => {

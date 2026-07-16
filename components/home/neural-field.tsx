@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { buildNeuralNetwork } from "../../lib/motion/neural-model";
+import { buildNeuralNetwork, getPrimaryPath } from "../../lib/motion/neural-model";
 import type { NeuralSceneState } from "../../lib/motion/neural-scene-state";
 
 type NeuralFieldProps = {
@@ -16,6 +16,10 @@ const colors = {
   clarity: "174, 242, 207",
 };
 const pointerConnectionLifetimeMs = 1_000;
+
+function clamp(value: number) {
+  return Math.min(1, Math.max(0, value));
+}
 
 export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -46,6 +50,7 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
       return buildNeuralNetwork(count, variant === "accent" ? 31 : 17);
     };
     let network = buildNetwork();
+    let primaryPath = getPrimaryPath(network);
     let frame: number | null = null;
     let visible = !document.hidden;
     const started = performance.now();
@@ -70,39 +75,74 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
       for (const branch of network.branches) {
         const from = network.nodes[branch.from];
         const to = network.nodes[branch.to];
-        const strength = 0.12 + state.pathStrength * 0.34;
+        const isPrimary = primaryPath.has(branch.id);
+        const primaryEmphasis = state.pathStrength * (1 - state.scatter);
+        const roleScale = isPrimary
+          ? 1 + primaryEmphasis * 0.9
+          : 1 - primaryEmphasis * 0.35;
+        const strength = isPrimary
+          ? 0.12 + state.pathStrength * 0.34 + primaryEmphasis * 0.28
+          : (0.12 + state.pathStrength * 0.22) * (1 - primaryEmphasis * 0.62);
+        const scatterWave = state.scatter *
+          (reducedMotion
+            ? Math.sin(branch.phase * Math.PI * 2)
+            : Math.sin(time * (1.4 + branch.speed * 3) + branch.phase * Math.PI * 2));
+        const controlX = clamp(
+          branch.controlX + scatterWave * 0.075 * (branch.id % 2 === 0 ? 1 : -1),
+        );
+        const controlY = clamp(
+          branch.controlY + scatterWave * 0.06 * (branch.id % 3 === 0 ? -1 : 1),
+        );
         context.beginPath();
         context.moveTo(from.x * width, from.y * height);
         context.quadraticCurveTo(
-          branch.controlX * width,
-          branch.controlY * height,
+          controlX * width,
+          controlY * height,
           to.x * width,
           to.y * height,
         );
-        context.lineWidth = branch.width * (0.8 + state.pathStrength);
-        context.strokeStyle = `rgba(145, 215, 255, ${strength})`;
+        context.lineWidth = branch.width * (0.8 + state.pathStrength) * roleScale;
+        const branchColor = state.scatter > 0.55
+          ? colors.pressure
+          : isPrimary
+            ? colors.clarity
+            : colors.signal;
+        context.strokeStyle = `rgba(${branchColor}, ${strength})`;
         context.stroke();
 
         if (!reducedMotion && visible) {
-          const pulse = (branch.phase + time * branch.speed * state.pulseSpeed) % 1;
+          const scatteredSpeed = 1 + state.scatter * ((branch.id % 5) - 2) * 0.16;
+          const pulse =
+            (branch.phase + time * branch.speed * state.pulseSpeed * scatteredSpeed) % 1;
           const oneMinus = 1 - pulse;
+          const scatterX =
+            state.scatter * Math.sin(time * 3.2 + branch.phase * 11) * 0.018;
+          const scatterY =
+            state.scatter * Math.cos(time * 2.7 + branch.phase * 13) * 0.018;
           const x =
             oneMinus * oneMinus * from.x +
-            2 * oneMinus * pulse * branch.controlX +
-            pulse * pulse * to.x;
+            2 * oneMinus * pulse * controlX +
+            pulse * pulse * to.x +
+            scatterX;
           const y =
             oneMinus * oneMinus * from.y +
-            2 * oneMinus * pulse * branch.controlY +
-            pulse * pulse * to.y;
+            2 * oneMinus * pulse * controlY +
+            pulse * pulse * to.y +
+            scatterY;
+          const pulseScale = isPrimary
+            ? 1 + primaryEmphasis * 0.65
+            : 1 - primaryEmphasis * 0.45;
           context.beginPath();
           context.arc(
             x * width,
             y * height,
-            1.3 + state.pathStrength * 2.2,
+            (1.3 + state.pathStrength * 2.2) * pulseScale,
             0,
             Math.PI * 2,
           );
-          context.fillStyle = `rgba(174, 242, 207, ${0.38 + state.pathStrength * 0.5})`;
+          context.fillStyle = `rgba(${branchColor}, ${
+            (0.38 + state.pathStrength * 0.5) * pulseScale
+          })`;
           context.fill();
         }
       }
@@ -160,6 +200,7 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
       if (nextCompact !== compact) {
         compact = nextCompact;
         network = buildNetwork();
+        primaryPath = getPrimaryPath(network);
       }
       const ratio = Math.min(devicePixelRatio || 1, 2);
       canvas.width = canvas.clientWidth * ratio;
