@@ -2332,10 +2332,17 @@ summary:focus-visible {
 }
 
 .attention-hero,
+.living-story,
 .living-story__sticky,
 .curriculum-constellation,
 .first-year {
   background-color: transparent;
+}
+
+.first-year {
+  background:
+    radial-gradient(circle at 76% 22%, rgba(174, 242, 207, 0.15), transparent 25%),
+    linear-gradient(145deg, rgba(22, 14, 67, 0.78), rgba(10, 9, 25, 0.72) 68%);
 }
 
 .lesson-lab,
