@@ -15,11 +15,12 @@ const colors = {
   pressure: "255, 118, 95",
   clarity: "174, 242, 207",
 };
+const pointerConnectionLifetimeMs = 1_000;
 
 export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef(scene);
-  const pointerRef = useRef({ x: 0.5, y: 0.5 });
+  const pointerRef = useRef({ x: 0.5, y: 0.5, lastActiveAt: null as number | null });
   const staticDrawRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -35,9 +36,13 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
     if (!currentContext) return;
     const context: CanvasRenderingContext2D = currentContext;
 
-    const compact = matchMedia("(max-width: 700px)").matches;
-    const count = variant === "accent" ? (compact ? 13 : 22) : compact ? 34 : 68;
-    const network = buildNeuralNetwork(count, variant === "accent" ? 31 : 17);
+    const densityQuery = matchMedia("(max-width: 700px)");
+    let compact = densityQuery.matches;
+    const buildNetwork = () => {
+      const count = variant === "accent" ? (compact ? 13 : 22) : compact ? 34 : 68;
+      return buildNeuralNetwork(count, variant === "accent" ? 31 : 17);
+    };
+    let network = buildNetwork();
     let frame: number | null = null;
     let visible = !document.hidden;
     const started = performance.now();
@@ -100,6 +105,13 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
       }
 
       const pointer = pointerRef.current;
+      const pointerStrength =
+        pointer.lastActiveAt === null
+          ? 0
+          : Math.max(
+              0,
+              1 - Math.max(0, now - pointer.lastActiveAt) / pointerConnectionLifetimeMs,
+            );
       const closest = network.nodes.reduce(
         (best, node) => {
           const distance = Math.hypot(node.x - pointer.x, node.y - pointer.y);
@@ -107,12 +119,14 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
         },
         { node: network.nodes[0], distance: Number.POSITIVE_INFINITY },
       );
-      if (closest.distance < 0.22) {
+      if (pointerStrength > 0 && closest.distance < 0.22) {
         context.beginPath();
         context.moveTo(closest.node.x * width, closest.node.y * height);
         context.lineTo(pointer.x * width, pointer.y * height);
         context.lineWidth = 0.8 + state.pathStrength;
-        context.strokeStyle = `rgba(174, 242, 207, ${0.1 + state.pathStrength * 0.34})`;
+        context.strokeStyle = `rgba(174, 242, 207, ${
+          (0.1 + state.pathStrength * 0.34) * pointerStrength
+        })`;
         context.stroke();
       }
 
@@ -139,6 +153,11 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
     staticDrawRef.current = reducedMotion ? drawStatic : null;
 
     function resize() {
+      const nextCompact = densityQuery.matches;
+      if (nextCompact !== compact) {
+        compact = nextCompact;
+        network = buildNetwork();
+      }
       const ratio = Math.min(devicePixelRatio || 1, 2);
       canvas.width = canvas.clientWidth * ratio;
       canvas.height = canvas.clientHeight * ratio;
@@ -146,10 +165,26 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
       if (reducedMotion) draw(started);
     }
 
+    function leave() {
+      pointerRef.current.lastActiveAt = null;
+    }
+
     function move(event: PointerEvent) {
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) {
+        leave();
+        return;
+      }
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      if (x < 0 || x > 1 || y < 0 || y > 1) {
+        leave();
+        return;
+      }
       pointerRef.current = {
-        x: event.clientX / innerWidth,
-        y: event.clientY / innerHeight,
+        x,
+        y,
+        lastActiveAt: performance.now(),
       };
     }
 
@@ -165,6 +200,7 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
     resize();
     addEventListener("resize", resize);
     addEventListener("pointermove", move, { passive: true });
+    addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", visibility);
     schedule();
 
@@ -172,6 +208,7 @@ export function NeuralField({ scene, reducedMotion, variant }: NeuralFieldProps)
       if (frame !== null) cancelAnimationFrame(frame);
       removeEventListener("resize", resize);
       removeEventListener("pointermove", move);
+      removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", visibility);
       if (staticDrawRef.current === drawStatic) staticDrawRef.current = null;
     };

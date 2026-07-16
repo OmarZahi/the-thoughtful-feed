@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NeuralExperience, useNeuralExperience } from "../components/home/neural-experience";
 import { NeuralField } from "../components/home/neural-field";
+import { buildNeuralNetwork } from "../lib/motion/neural-model";
 import type { NeuralSceneState } from "../lib/motion/neural-scene-state";
 
 const scene: NeuralSceneState = {
@@ -93,6 +94,33 @@ describe("NeuralExperience", () => {
     expect(compactNodeCount).toBeLessThan(desktopNodeCount);
   });
 
+  it("updates journey node density when the viewport crosses 700px", () => {
+    let compact = false;
+    vi.mocked(matchMedia).mockImplementationOnce((query: string) => ({
+      get matches() {
+        return compact;
+      },
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    const { container } = render(
+      <NeuralField scene={scene} reducedMotion variant="journey" />,
+    );
+    const context = container.querySelector("canvas")?.getContext("2d");
+    expect(context?.arc).toHaveBeenCalledTimes(68);
+    vi.mocked(context!.arc).mockClear();
+
+    compact = true;
+    fireEvent.resize(window);
+
+    expect(context?.arc).toHaveBeenCalledTimes(34);
+  });
+
   it("draws a static frame when reduced motion is enabled", () => {
     const { container } = render(
       <NeuralField scene={scene} reducedMotion variant="journey" />,
@@ -119,6 +147,146 @@ describe("NeuralExperience", () => {
 
     expect(context?.clearRect).toHaveBeenCalledTimes(2);
     expect(requestAnimationFrame).not.toHaveBeenCalled();
+  });
+
+  it("normalizes pointer coordinates to the canvas bounds", () => {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
+    const { container } = render(
+      <NeuralField scene={scene} reducedMotion={false} variant="accent" />,
+    );
+    const canvas = container.querySelector("canvas")!;
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
+      x: 100,
+      y: 50,
+      left: 100,
+      top: 50,
+      right: 300,
+      bottom: 150,
+      width: 200,
+      height: 100,
+      toJSON: () => ({}),
+    });
+    const target = buildNeuralNetwork(22, 31).nodes[0];
+    const pointer = {
+      x: target.x > 0.5 ? target.x - 0.05 : target.x + 0.05,
+      y: target.y > 0.5 ? target.y - 0.05 : target.y + 0.05,
+    };
+
+    fireEvent.pointerMove(canvas, {
+      clientX: 100 + pointer.x * 200,
+      clientY: 50 + pointer.y * 100,
+    });
+    const draw = vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0];
+    draw!(performance.now());
+    const context = canvas.getContext("2d");
+
+    expect(context?.lineTo).toHaveBeenLastCalledWith(pointer.x * 200, pointer.y * 100);
+  });
+
+  it("expires pointer connections after inactivity", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1_000);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
+    const { container } = render(
+      <NeuralField scene={scene} reducedMotion={false} variant="accent" />,
+    );
+    const canvas = container.querySelector("canvas")!;
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 100,
+      width: 200,
+      height: 100,
+      toJSON: () => ({}),
+    });
+    const target = buildNeuralNetwork(22, 31).nodes[0];
+
+    fireEvent.pointerMove(canvas, {
+      clientX: target.x * 200,
+      clientY: target.y * 100,
+    });
+    vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0](1_000);
+    const context = canvas.getContext("2d");
+    expect(context?.lineTo).toHaveBeenCalled();
+    vi.mocked(context!.lineTo).mockClear();
+
+    vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0](10_000);
+
+    expect(context?.lineTo).not.toHaveBeenCalled();
+  });
+
+  it("fades pointer connections as activity ages", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1_000);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
+    const { container } = render(
+      <NeuralField scene={scene} reducedMotion={false} variant="accent" />,
+    );
+    const canvas = container.querySelector("canvas")!;
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 100,
+      width: 200,
+      height: 100,
+      toJSON: () => ({}),
+    });
+    const target = buildNeuralNetwork(22, 31).nodes[0];
+    fireEvent.pointerMove(canvas, {
+      clientX: target.x * 200,
+      clientY: target.y * 100,
+    });
+
+    vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0](1_000);
+    const context = canvas.getContext("2d")!;
+    const activeAlpha = Number(String(context.strokeStyle).match(/([\d.]+)\)$/)?.[1]);
+    vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0](1_500);
+    const fadingAlpha = Number(String(context.strokeStyle).match(/([\d.]+)\)$/)?.[1]);
+
+    expect(fadingAlpha).toBeLessThan(activeAlpha);
+  });
+
+  it("clears pointer connections on pointer leave", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1_000);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
+    const { container } = render(
+      <NeuralField scene={scene} reducedMotion={false} variant="accent" />,
+    );
+    const canvas = container.querySelector("canvas")!;
+    vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 200,
+      bottom: 100,
+      width: 200,
+      height: 100,
+      toJSON: () => ({}),
+    });
+    const target = buildNeuralNetwork(22, 31).nodes[0];
+
+    fireEvent.pointerMove(canvas, {
+      clientX: target.x * 200,
+      clientY: target.y * 100,
+    });
+    vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0](1_000);
+    const context = canvas.getContext("2d");
+    expect(context?.lineTo).toHaveBeenCalled();
+    vi.mocked(context!.lineTo).mockClear();
+
+    fireEvent.pointerLeave(window);
+    vi.mocked(requestAnimationFrame).mock.calls.at(-1)?.[0](1_001);
+
+    expect(context?.lineTo).not.toHaveBeenCalled();
   });
 
   it("suspends animation frames while the document is hidden", () => {
