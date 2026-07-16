@@ -791,6 +791,12 @@ Append these foundation styles to `app/globals.css`, then replace opaque section
   background-color: transparent;
 }
 
+.lesson-lab,
+.audience-pathways {
+  background-color: rgba(255, 249, 235, 0.9);
+  backdrop-filter: blur(7px) saturate(108%);
+}
+
 .attention-hero::before {
   content: "";
   position: absolute;
@@ -1236,16 +1242,13 @@ git status --short
 
 Expected: clean worktree.
 
-- [ ] **Step 6: Save and privately deploy the validated version**
+- [ ] **Step 6: Prepare the exact validated source for final review**
 
-Follow `sites:sites-hosting` exactly:
+Record the validated branch head with:
 
-1. Reuse the `project_id` from `.openai/hosting.json`.
-2. Push the validated branch-head commit with a short-lived per-command authorization header.
-3. Package the exact build with the Sites `package-site.sh` helper.
-4. Save one site version with the pushed commit SHA and archive.
-5. Deploy with `deploy_private_site_version`.
-6. Poll `get_deployment_status` until `succeeded` or `failed`.
-7. On success, open the returned URL in Codex if `open_in_codex` is available and report the private URL.
+```bash
+git rev-parse HEAD
+git status --short
+```
 
-Expected: private deployment succeeds and returns the updated production URL.
+Expected: a full commit SHA and no worktree changes. Do not save or deploy a Sites version yet; the controller performs the whole-branch review first, then publishes the reviewed commit with `sites:sites-hosting`.
