@@ -26,5 +26,9 @@ describe("complete homepage journey", () => {
     expect(
       screen.getByRole("heading", { name: "A healthier online life takes all of us." }),
     ).toBeVisible();
+    expect(document.querySelectorAll("canvas.neural-field--journey")).toHaveLength(1);
+    const legacySignalSelector = [".signal", "field"].join("-");
+    expect(document.querySelector(legacySignalSelector)).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/repair neurons|fix the frontal cortex/i);
   });
 });

@@ -8,10 +8,7 @@ export function useNeuralProgress() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (reducedMotion) {
-      setProgress(0.72);
-      return;
-    }
+    if (reducedMotion) return;
     let frame = 0;
     const measure = () => {
       const total = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
@@ -31,5 +28,5 @@ export function useNeuralProgress() {
     };
   }, [reducedMotion]);
 
-  return { progress, reducedMotion };
+  return { progress: reducedMotion ? 0.72 : progress, reducedMotion };
 }
