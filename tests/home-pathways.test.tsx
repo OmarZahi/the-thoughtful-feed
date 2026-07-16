@@ -21,7 +21,7 @@ describe("homepage goals and pathways", () => {
     );
     expect(screen.getByRole("link", { name: "Fund a pilot" })).toHaveAttribute(
       "href",
-      "/partners#partner",
+      "/partners#inquiry",
     );
     expect(screen.getByText("Curriculum development council")).toBeVisible();
     expect(screen.getByText("Founder, team, and advisors")).toBeVisible();

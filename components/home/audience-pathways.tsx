@@ -12,7 +12,7 @@ const pathways = [
     audience: "Funders + partners",
     title: "Make the first cohort possible",
     body: "Support curriculum refinement, educator preparation, access, and evaluation.",
-    href: "/partners#partner",
+    href: "/partners#inquiry",
     action: "Fund a pilot",
   },
   {
@@ -20,7 +20,7 @@ const pathways = [
     audience: "Educators + specialists",
     title: "Help build it responsibly",
     body: "Contribute curriculum, child development, online safety, or research expertise.",
-    href: "/contact?path=curriculum",
+    href: "/contact#collaborate",
     action: "Explore collaboration",
   },
 ] as const;
@@ -97,7 +97,7 @@ export function AudiencePathways() {
             <a className="button button--light" href="/schools#inquiry">
               Start a school conversation
             </a>
-            <a className="button button--signal" href="/partners#partner">
+            <a className="button button--signal" href="/partners#inquiry">
               Become a founding partner
             </a>
           </div>
