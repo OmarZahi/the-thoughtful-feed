@@ -42,6 +42,8 @@ export default function ContactPage() {
         title="Start a focused conversation."
         body="Choose the pathway that fits. Each message goes directly to the founding team while tailored inquiry forms are still in development."
         accent="Mailto pathways active"
+        tone="coral"
+        mark="↗"
       />
       <section className="section-block">
         <div className="site-shell contact-list">

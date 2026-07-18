@@ -37,6 +37,8 @@ export default function CurriculumPage() {
         title="Practical learning for life online."
         body="Classroom lessons and facilitated workshops help students understand what shapes their choices and practice what to do next."
         accent="Grades 4–12 · In development"
+        tone="violet"
+        mark="04"
       />
 
       <section className="section-block">

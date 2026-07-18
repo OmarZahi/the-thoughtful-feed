@@ -21,6 +21,8 @@ export default function AboutPage() {
         title="Why this work exists."
         body="The Thoughtful Feed begins with a practical question: what would it look like to teach young people how to live well online, not only warn them about what could go wrong?"
         accent="Early-stage program"
+        tone="mint"
+        mark="Ⅱ"
       />
 
       <section className="section-block">

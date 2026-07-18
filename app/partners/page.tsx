@@ -27,6 +27,8 @@ export default function PartnersPage() {
         title="Build the first cohort with us."
         body="Early support creates the time, expertise, and learning conditions needed to build responsibly before scaling."
         accent="First-year target · 500 students"
+        tone="coral"
+        mark="↗"
       />
 
       <section className="section-block">

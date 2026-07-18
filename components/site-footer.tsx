@@ -11,7 +11,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-shell site-footer__grid">
         <div className="site-footer__brand">
-          <strong>{siteMeta.name}</strong>
+          <strong><span className="brand-mark" aria-hidden="true">Ⅱ</span>{siteMeta.name}</strong>
           <p>{siteMeta.tagline}</p>
         </div>
         <nav aria-label="Footer">

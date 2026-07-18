@@ -44,6 +44,8 @@ export default function FaqPage() {
         title="Clear answers about an evolving program."
         body="What is decided, what is still in development, and how schools and partners can participate."
         accent="Updated as the program develops"
+        tone="yellow"
+        mark="?"
       />
       <section className="section-block">
         <div className="site-shell faq-wrap">

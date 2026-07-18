@@ -33,6 +33,8 @@ export default function SchoolsPage() {
         title="A pilot built around your school."
         body="The founding pilot is designed to fit school context while helping students strengthen digital habits, judgment, safety, and media literacy."
         accent="First-year target · 5 pilot schools"
+        tone="yellow"
+        mark="05"
       />
 
       <section className="section-block">

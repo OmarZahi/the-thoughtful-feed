@@ -31,6 +31,20 @@ describe("public routes", () => {
     );
   });
 
+  it.each([
+    [CurriculumPage, "violet", "04"],
+    [SchoolsPage, "yellow", "05"],
+    [PartnersPage, "coral", "↗"],
+    [ImpactPage, "violet", "500"],
+    [AboutPage, "mint", "Ⅱ"],
+    [FaqPage, "yellow", "?"],
+    [ContactPage, "coral", "↗"],
+  ] as const)("gives %s a Human Signal page field", (Page, tone, mark) => {
+    const { container } = render(<Page />);
+    expect(container.querySelector(`.page-intro[data-page-tone="${tone}"]`)).toBeInTheDocument();
+    expect(container.querySelector(".page-intro__mark")).toHaveTextContent(mark);
+  });
+
   it("makes curriculum development status explicit", () => {
     render(<CurriculumPage />);
     expect(screen.getByRole("heading", { name: "Curriculum development" })).toBeVisible();

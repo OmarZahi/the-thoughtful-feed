@@ -12,6 +12,8 @@ describe("site header", () => {
       "href",
       "/contact",
     );
+    expect(screen.getByRole("link", { name: "Start a conversation" })).toHaveClass("header-cta");
+    expect(document.querySelector(".brand-mark")).toHaveTextContent("Ⅱ");
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute(
       "aria-haspopup",
       "dialog",

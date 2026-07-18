@@ -22,6 +22,8 @@ export default function ImpactPage() {
         title="Targets first. Evidence when it exists."
         body="This page separates first-year targets, intended outcomes, planned evaluation, and future evidence so early ambition is never presented as a verified result."
         accent="No impact claims yet"
+        tone="violet"
+        mark="500"
       />
 
       <section className="section-block">

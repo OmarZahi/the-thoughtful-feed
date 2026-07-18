@@ -1,5 +1,7 @@
 export type NavigationItem = { label: string; href: string };
 
+export type SignalTone = "paper" | "ink" | "yellow" | "coral" | "violet" | "mint";
+
 export type AudienceKey = "school" | "partner" | "collaborator";
 
 export type StatusKind =
