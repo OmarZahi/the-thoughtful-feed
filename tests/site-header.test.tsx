@@ -20,6 +20,12 @@ describe("site header", () => {
     );
   });
 
+  it("uses a 48px mobile navigation target", () => {
+    render(<SiteHeader />);
+
+    expect(screen.getByRole("button", { name: "Open navigation" })).toHaveClass("size-12");
+  });
+
   it("moves focus into the mobile sheet, dismisses it, and restores the trigger", async () => {
     render(<SiteHeader />);
     const trigger = screen.getByRole("button", { name: "Open navigation" });

@@ -55,7 +55,7 @@ export function SiteHeader() {
               <Button
                 className="mobile-nav-trigger"
                 variant="ghost"
-                size="icon"
+                size="icon-lg"
                 aria-label="Open navigation"
               />
             }
