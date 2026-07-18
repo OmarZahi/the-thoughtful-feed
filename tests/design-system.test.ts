@@ -109,6 +109,28 @@ describe("civic grid design guard", () => {
     expect(css).toMatch(/\.audience-item p\s*\{\s*color: var\(--ink\);/);
   });
 
+  it("uses white for violet section descriptions", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toMatch(
+      /\.section-block\[data-tone="violet"\] \.section-heading__copy p\s*\{\s*color: #ffffff;/,
+    );
+    expect(css).toMatch(
+      /\.section-block\[data-tone="violet"\] \.rule-list--light (?:p|span)\s*\{\s*color: #ffffff;/,
+    );
+  });
+
+  it("uses opaque ink for coral rule-list and CTA descriptions", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toMatch(
+      /\.section-block\[data-tone="coral"\] \.rule-list p\s*\{\s*color: var\(--ink\);/,
+    );
+    expect(css).toMatch(
+      /\.cta-banner\[data-tone="coral"\] \.eyebrow,\s*\.cta-banner\[data-tone="coral"\] \.cta-banner__copy p\s*\{\s*color: var\(--ink\);/,
+    );
+  });
+
   it("keeps every audience link as a centered 2.75rem target", () => {
     const css = source("app/globals.css");
 
