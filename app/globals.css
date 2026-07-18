@@ -362,26 +362,91 @@
 }
 
 .home-hero__copy {
-  grid-column: 1 / span 8;
+  grid-column: 1 / span 7;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding-block: 5rem;
 }
 
-.home-hero__rail {
-  grid-column: 10 / -1;
+.home-hero__stage {
+  position: relative;
+  grid-column: 8 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-inline: 1px solid var(--border);
+  min-height: 24rem;
+  overflow: hidden;
+  place-items: center;
+  border-inline: 1px solid var(--foreground);
 }
 
-.home-hero__rail span {
-  border-inline-end: 1px solid var(--border);
+.home-hero__orbit {
+  position: absolute;
+  width: 125%;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  animation: signal-breathe 6s ease-in-out infinite;
 }
 
-.home-hero__rail span:last-child {
-  border: 0;
+.home-hero__orbit--inner {
+  width: 72%;
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+
+.home-hero__pause {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: clamp(8rem, 16vw, 15rem);
+  line-height: 0.75;
+}
+
+.home-hero__stage-label {
+  position: absolute;
+  inset-block-end: 1.25rem;
+  inset-inline: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@keyframes signal-breathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+  }
+
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.signal-procession {
+  border-block-end: 1px solid var(--foreground);
+}
+
+.signal-procession__inner {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.5vw, 1.5rem);
+  align-items: center;
+  padding-block: clamp(1.25rem, 3vw, 2.75rem);
+}
+
+.signal-procession__token {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1.25vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .action-row {
@@ -444,7 +509,6 @@
   color: var(--accent);
 }
 
-.capability-table,
 .curriculum-table {
   width: 100%;
   border-collapse: collapse;
@@ -455,17 +519,6 @@
   overflow-x: auto;
 }
 
-.capability-table th small {
-  display: block;
-  margin-block-start: 0.5rem;
-  color: var(--muted-foreground);
-  font-size: 0.78rem;
-  font-weight: 450;
-  line-height: 1.4;
-}
-
-.capability-table th,
-.capability-table td,
 .curriculum-table th,
 .curriculum-table td {
   border: 1px solid var(--foreground);
@@ -474,7 +527,6 @@
   vertical-align: top;
 }
 
-.capability-table thead th,
 .curriculum-table thead th {
   background: var(--foreground);
   color: var(--background);
@@ -485,16 +537,53 @@
   text-transform: uppercase;
 }
 
-.capability-table tbody th {
-  width: 25%;
-  font-size: 1rem;
-}
-
-.capability-table td,
 .curriculum-table td {
   color: var(--muted-foreground);
   font-size: 0.9rem;
   line-height: 1.5;
+}
+
+.capability-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--foreground);
+}
+
+.capability-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: center;
+  min-height: 8rem;
+  border-block-end: 1px solid var(--foreground);
+  padding: 1.25rem;
+}
+
+.capability-row .rule-index {
+  grid-column: 1 / span 1;
+}
+
+.capability-row h3 {
+  grid-column: 2 / span 4;
+  margin: 0;
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.capability-row p {
+  grid-column: 7 / span 4;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.capability-row__arrow {
+  grid-column: 12;
+  font-size: 1.75rem;
+  line-height: 1;
+  text-align: end;
 }
 
 .pause-grid,
@@ -528,6 +617,23 @@
 
 .pause-step p {
   margin: 3rem 0 0;
+}
+
+.pause-step__label,
+.pause-step strong {
+  display: block;
+}
+
+.pause-step__label {
+  margin-block-end: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pause-step strong {
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.15;
@@ -985,11 +1091,11 @@
   }
 
   .home-hero__copy {
-    grid-column: 1 / span 6;
+    grid-column: 1 / span 5;
   }
 
-  .home-hero__rail {
-    grid-column: 7 / -1;
+  .home-hero__stage {
+    grid-column: 6 / -1;
   }
 
   .section-heading__index {
@@ -1031,6 +1137,22 @@
   .contact-item:last-child:nth-child(3) {
     grid-column: 1 / -1;
   }
+
+  .capability-row {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .capability-row h3 {
+    grid-column: 2 / span 3;
+  }
+
+  .capability-row p {
+    grid-column: 5 / span 3;
+  }
+
+  .capability-row__arrow {
+    grid-column: 8;
+  }
 }
 
 @media (max-width: 720px) {
@@ -1064,6 +1186,7 @@
   .page-intro__copy,
   .page-intro__signal,
   .home-hero__copy,
+  .home-hero__stage,
   .section-heading__copy,
   .scenario-panel,
   .lesson-control,
@@ -1098,8 +1221,15 @@
     padding-block: 4rem;
   }
 
-  .home-hero__rail {
-    display: none;
+  .home-hero__stage {
+    min-height: 17rem;
+    border-block-start: 1px solid var(--foreground);
+    border-inline: 0;
+  }
+
+  .home-hero__stage-label {
+    inset-block-end: 1rem;
+    inset-inline: 1rem;
   }
 
   .page-intro h1,
@@ -1123,42 +1253,58 @@
     font-size: 2.5rem;
   }
 
-  .capability-table,
   .curriculum-table,
-  .capability-table tbody,
   .curriculum-table tbody,
-  .capability-table tr,
   .curriculum-table tr,
-  .capability-table th,
   .curriculum-table th,
-  .capability-table td,
   .curriculum-table td {
     display: block;
     width: 100%;
   }
 
-  .capability-table thead,
   .curriculum-table thead {
     display: none;
   }
 
-  .capability-table tr,
   .curriculum-table tr {
     border: 1px solid var(--foreground);
     border-block-end: 0;
   }
 
-  .capability-table tr:last-child,
   .curriculum-table tr:last-child {
     border-block-end: 1px solid var(--foreground);
   }
 
-  .capability-table th,
-  .capability-table td,
   .curriculum-table th,
   .curriculum-table td {
     border: 0;
     border-block-end: 1px solid var(--border);
+  }
+
+  .signal-procession__inner {
+    gap: 0.35rem;
+    padding-block: 1rem;
+  }
+
+  .signal-procession__token {
+    font-size: 0.55rem;
+  }
+
+  .capability-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    min-height: 0;
+  }
+
+  .capability-row .rule-index,
+  .capability-row h3,
+  .capability-row p {
+    grid-column: 1 / -1;
+  }
+
+  .capability-row__arrow {
+    grid-column: 4;
+    grid-row: 1;
   }
 
   .pause-step,

@@ -19,10 +19,13 @@ export function HomeHero() {
             </Link>
           </nav>
         </div>
-        <div className="home-hero__rail" aria-hidden="true">
-          <span />
-          <span />
-          <span />
+        <div className="home-hero__stage" data-tone="coral" aria-hidden="true">
+          <span className="home-hero__orbit" />
+          <span className="home-hero__orbit home-hero__orbit--inner" />
+          <span className="home-hero__pause" data-home-signal>
+            Ⅱ
+          </span>
+          <span className="home-hero__stage-label">Three questions / one pause</span>
         </div>
       </div>
     </section>

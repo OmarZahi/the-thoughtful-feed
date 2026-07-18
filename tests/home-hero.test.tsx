@@ -9,9 +9,13 @@ describe("civic grid hero", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: "Your attention is yours.",
+        name: "Pause. Notice. Choose.",
       }),
     ).toBeVisible();
+    expect(document.querySelector(".home-hero__stage")).toHaveAttribute("data-tone", "coral");
+    expect(document.querySelector("[data-home-signal]")).toHaveTextContent("Ⅱ");
+    expect(document.querySelectorAll(".signal-procession__token")).toHaveLength(7);
+    expect(document.querySelectorAll(".capability-row")).toHaveLength(4);
     expect(screen.getByText(/practical classroom lessons and workshops/i)).toBeVisible();
     const pathways = within(screen.getByRole("navigation", { name: "Choose your path" }));
     const schoolsLink = pathways.getByRole("link", { name: "For schools" });

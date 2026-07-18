@@ -3,7 +3,7 @@ import type { Capability, GradeBand } from "./types";
 export const homeContent = {
   hero: {
     eyebrow: "Helping young people live well online",
-    title: "Your attention is yours.",
+    title: "Pause. Notice. Choose.",
     body: "Practical classroom lessons and workshops for grades 4–12, built to strengthen digital habits, judgment, online safety, and media literacy.",
   },
   pausePrompts: [

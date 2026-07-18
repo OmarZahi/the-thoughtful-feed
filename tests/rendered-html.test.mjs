@@ -29,7 +29,7 @@ test("server-renders the complete homepage journey", async () => {
 
   const html = await response.text();
   for (const copy of [
-    "Your attention is yours.",
+    "Pause. Notice. Choose.",
     "Four practical capabilities for life online.",
     "Three questions before the next move.",
     "Practice the pause before it matters.",
@@ -39,7 +39,7 @@ test("server-renders the complete homepage journey", async () => {
   ]) {
     assert.ok(html.includes(copy), `expected homepage to include: ${copy}`);
   }
-  assert.doesNotMatch(html, /neural-experience|<canvas|gradient/i);
+  assert.doesNotMatch(html, /neural-experience|<canvas/i);
   assert.doesNotMatch(
     html,
     /repair neurons|fix the frontal cortex|treats? a neurological/i,

@@ -5,12 +5,14 @@ import { FirstYearGoals } from "@/components/home/first-year-goals";
 import { HomeHero } from "@/components/home/home-hero";
 import { LessonScenario } from "@/components/home/lesson-scenario";
 import { PauseProtocol } from "@/components/home/pause-protocol";
+import { SignalProcession } from "@/components/home/signal-procession";
 import { SectionHeading } from "@/components/section-heading";
 
 export default function HomePage() {
   return (
     <main id="main-content">
       <HomeHero />
+      <SignalProcession />
 
       <section className="section-block">
         <div className="site-shell">
