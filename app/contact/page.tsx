@@ -1,20 +1,76 @@
 import type { Metadata } from "next";
-import { PageHero } from "../../components/page-hero";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+import { PageHero } from "@/components/page-hero";
+import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Contact · The Thoughtful Feed" };
 
 const email = "zahy@sas.upenn.edu";
 
+const pathways = [
+  {
+    id: "school",
+    audience: "For schools",
+    title: "Explore a pilot.",
+    body: "Tell us your role, school or district, location, relevant grade bands, and what prompted your interest.",
+    subject: "School pilot inquiry",
+    action: "Email about a school pilot",
+  },
+  {
+    id: "partner",
+    audience: "For funders and partners",
+    title: "Build the first cohort.",
+    body: "Share your organization, area of interest, and how you might support funding, research, implementation, or strategy.",
+    subject: "Funding or partnership inquiry",
+    action: "Email about partnership",
+  },
+  {
+    id: "collaborate",
+    audience: "For collaborators",
+    title: "Contribute expertise.",
+    body: "Curriculum designers, educators, researchers, advisors, facilitators, and thoughtful collaborators are welcome.",
+    subject: "Collaboration inquiry",
+    action: "Email about collaborating",
+  },
+] as const;
+
 export default function ContactPage() {
   return (
-    <main id="main-content" className="inner-page">
-      <PageHero eyebrow="Contact" title="Start the right conversation." body="Choose the path that fits. Each message goes directly to the founding team while tailored inquiry forms are being prepared." accent="Usually the best first step is a conversation" />
-      <section className="content-section site-shell contact-grid">
-        <article id="school" className="contact-card"><span>For schools</span><h2>Explore a pilot.</h2><p>Tell us your role, school or district, location, relevant grade bands, and what prompted your interest.</p><a className="button button--light" href={`mailto:${email}?subject=School pilot inquiry`}>Email about a school pilot ↗</a></article>
-        <article id="partner" className="contact-card"><span>For funders & partners</span><h2>Build the first 500.</h2><p>Share your organization, area of interest, and how you might support funding, research, implementation, or strategy.</p><a className="button button--light" href={`mailto:${email}?subject=Funding or partnership inquiry`}>Email about partnership ↗</a></article>
-        <article id="collaborate" className="contact-card"><span>For collaborators</span><h2>Contribute expertise.</h2><p>Curriculum designers, educators, researchers, advisors, facilitators, and thoughtful collaborators are welcome.</p><a className="button button--light" href={`mailto:${email}?subject=Collaboration inquiry`}>Email about collaborating ↗</a></article>
+    <main id="main-content">
+      <PageHero
+        eyebrow="Contact"
+        title="Start a focused conversation."
+        body="Choose the pathway that fits. Each message goes directly to the founding team while tailored inquiry forms are still in development."
+        accent="Mailto pathways active"
+      />
+      <section className="section-block">
+        <div className="site-shell contact-list">
+          {pathways.map((pathway, index) => (
+            <article className="contact-item" id={pathway.id} key={pathway.id}>
+              <span className="rule-index">{String(index + 1).padStart(2, "0")} / {pathway.audience}</span>
+              <h2>{pathway.title}</h2>
+              <p>{pathway.body}</p>
+              <a className={buttonVariants({ variant: "outline" })} href={`mailto:${email}?subject=${encodeURIComponent(pathway.subject)}`}>
+                {pathway.action}
+                <ArrowUpRightIcon aria-hidden="true" />
+              </a>
+            </article>
+          ))}
+        </div>
       </section>
-      <section className="contact-note site-shell"><span className="status-pill">Inquiry forms in development</span><p>These email pathways are active now. Future forms will add structured school and partner fields while preserving privacy and avoiding student data.</p></section>
+      <section className="section-block section-block--muted">
+        <div className="site-shell split-layout">
+          <div>
+            <p className="index-label">Before you write</p>
+            <h2 className="utility-heading">A little context helps.</h2>
+          </div>
+          <ul className="rule-list">
+            <li><span className="rule-index">01</span><strong>Your role and organization</strong></li>
+            <li><span className="rule-index">02</span><strong>The pathway that interests you</strong></li>
+            <li><span className="rule-index">03</span><strong>What a useful next conversation would cover</strong></li>
+          </ul>
+        </div>
+      </section>
     </main>
   );
 }

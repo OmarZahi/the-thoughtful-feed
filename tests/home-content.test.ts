@@ -10,10 +10,11 @@ describe("homepage content", () => {
     ]);
   });
 
-  it("exposes both primary audience actions", () => {
+  it("exposes all shared audience actions", () => {
     expect(audienceActions.map((action) => action.label)).toEqual([
-      "Bring it to your school",
-      "Fund the first 500",
+      "For schools",
+      "For partners",
+      "For collaborators",
     ]);
   });
 });

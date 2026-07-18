@@ -1,12 +1,12 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import HomePage from "../app/page";
-import { NeuralHome } from "../components/home/neural-home";
 
 describe("homepage client boundary", () => {
-  it("hands the complete interactive journey to one client-owned tree", () => {
-    const page = HomePage();
-    const journey = page.props.children;
+  it("keeps the route server-rendered and removes the neural client root", () => {
+    const source = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
 
-    expect(journey.type).toBe(NeuralHome);
+    expect(source).not.toMatch(/^\s*["']use client["']/m);
+    expect(source).not.toContain("NeuralHome");
   });
 });

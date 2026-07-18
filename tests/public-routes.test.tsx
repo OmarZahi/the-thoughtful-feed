@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import AboutPage from "../app/about/page";
 import ContactPage from "../app/contact/page";
@@ -10,23 +10,57 @@ import SchoolsPage from "../app/schools/page";
 
 describe("public routes", () => {
   it.each([
-    [CurriculumPage, "A curriculum for life online."],
-    [SchoolsPage, "Bring thoughtful digital learning to your school."],
-    [PartnersPage, "Help build the first 500-student cohort."],
-    [ImpactPage, "Goals now. Evidence as we learn."],
-    [AboutPage, "Built from a deeply personal question."],
-    [FaqPage, "Questions deserve clear answers."],
-    [ContactPage, "Start the right conversation."],
+    [CurriculumPage, "Practical learning for life online."],
+    [SchoolsPage, "A pilot built around your school."],
+    [PartnersPage, "Build the first cohort with us."],
+    [ImpactPage, "Targets first. Evidence when it exists."],
+    [AboutPage, "Why this work exists."],
+    [FaqPage, "Clear answers about an evolving program."],
+    [ContactPage, "Start a focused conversation."],
   ] as const)("renders %s without a missing-page state", (Page, heading) => {
-    render(<Page />);
+    const { container } = render(<Page />);
     expect(screen.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     expect(screen.queryByText(/not found/i)).not.toBeInTheDocument();
+
+    const levels = [...container.querySelectorAll("h1, h2, h3, h4, h5, h6")].map(
+      (element) => Number(element.tagName.slice(1)),
+    );
+    expect(levels.filter((level) => level === 1)).toHaveLength(1);
+    expect(levels.every((level, index) => index === 0 || level <= levels[index - 1] + 1)).toBe(
+      true,
+    );
   });
 
   it("makes curriculum development status explicit", () => {
     render(<CurriculumPage />);
     expect(screen.getByRole("heading", { name: "Curriculum development" })).toBeVisible();
     expect(screen.getByText("Evolving framework")).toBeVisible();
+  });
+
+  it("uses an accessible accordion for frequently asked questions", () => {
+    render(<FaqPage />);
+    const trigger = screen.getByRole("button", { name: "Who is the curriculum for?" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/initial framework serves grades 4–12/i)).toBeVisible();
+  });
+
+  it("keeps contact pathways mailto-based", () => {
+    render(<ContactPage />);
+    expect(screen.getByRole("link", { name: "Email about a school pilot" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^mailto:zahy@sas\.upenn\.edu\?subject=/),
+    );
+    expect(screen.getByRole("link", { name: "Email about partnership" })).toHaveAttribute(
+      "href",
+      "mailto:zahy@sas.upenn.edu?subject=Funding%20or%20partnership%20inquiry",
+    );
+    expect(screen.getByRole("link", { name: "Email about collaborating" })).toHaveAttribute(
+      "href",
+      "mailto:zahy@sas.upenn.edu?subject=Collaboration%20inquiry",
+    );
   });
 
   it("reserves honest spaces for partners and trust signals", () => {

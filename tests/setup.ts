@@ -24,29 +24,7 @@ class ResizeObserverStub {
 
 global.ResizeObserver = ResizeObserverStub as typeof ResizeObserver;
 
-const canvasContext = {
-  setTransform: vi.fn(),
-  clearRect: vi.fn(),
-  beginPath: vi.fn(),
-  arc: vi.fn(),
-  fill: vi.fn(),
-  moveTo: vi.fn(),
-  lineTo: vi.fn(),
-  quadraticCurveTo: vi.fn(),
-  stroke: vi.fn(),
-  save: vi.fn(),
-  restore: vi.fn(),
-  createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
-  lineWidth: 1,
-  strokeStyle: "",
-  globalAlpha: 1,
-  shadowBlur: 0,
-  shadowColor: "",
-  fillStyle: "",
-};
-
-HTMLCanvasElement.prototype.getContext = vi
-  .fn()
-  .mockReturnValue(canvasContext) as typeof HTMLCanvasElement.prototype.getContext;
-global.requestAnimationFrame = vi.fn().mockReturnValue(1);
-global.cancelAnimationFrame = vi.fn();
+global.requestAnimationFrame = vi.fn((callback: FrameRequestCallback) =>
+  window.setTimeout(() => callback(performance.now()), 0),
+);
+global.cancelAnimationFrame = vi.fn((handle: number) => window.clearTimeout(handle));

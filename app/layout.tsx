@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Newsreader, Inter } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
 import { siteMeta } from "../content/site";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
-
-const serif = Newsreader({
-  variable: "--font-serif",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
 });
 
@@ -28,8 +25,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", inter.variable)}>
-      <body className={`${inter.variable} ${serif.variable}`}>
+    <html lang="en" className={instrumentSans.variable}>
+      <body>
         <SiteHeader />
         {children}
         <SiteFooter />

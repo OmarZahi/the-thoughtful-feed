@@ -1,112 +1,71 @@
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import type { AudienceKey } from "@/content/types";
+
 const pathways = [
   {
     number: "01",
+    key: "school" as AudienceKey,
     audience: "School leaders",
-    title: "Bring it to a school",
-    body: "Explore a pilot shaped around your grade bands, schedule, and student needs.",
+    title: "Bring the pilot to your school.",
+    body: "Explore a pilot shaped around your grade bands, school context, and student needs.",
     href: "/schools#inquiry",
-    action: "Bring it to a school",
+    action: "For schools",
   },
   {
     number: "02",
-    audience: "Funders + partners",
-    title: "Make the first cohort possible",
+    key: "partner" as AudienceKey,
+    audience: "Funders and partners",
+    title: "Help make the first cohort possible.",
     body: "Support curriculum refinement, educator preparation, access, and evaluation.",
     href: "/partners#inquiry",
-    action: "Fund a pilot",
+    action: "For partners",
   },
   {
     number: "03",
-    audience: "Educators + specialists",
-    title: "Help build it responsibly",
+    key: "collaborator" as AudienceKey,
+    audience: "Educators and specialists",
+    title: "Help build it responsibly.",
     body: "Contribute curriculum, child development, online safety, or research expertise.",
     href: "/contact#collaborate",
-    action: "Explore collaboration",
+    action: "For collaborators",
   },
 ] as const;
 
 const futureFoundation = [
-  {
-    title: "Founding partners + trusted schools",
-    status: "Conversations open",
-  },
-  {
-    title: "Curriculum development council",
-    status: "Forming",
-  },
-  {
-    title: "Founder, team, and advisors",
-    status: "Profiles coming",
-  },
-  {
-    title: "Research + evaluation framework",
-    status: "In development",
-  },
+  { title: "Founding partners and trusted schools", status: "Conversations open" },
+  { title: "Curriculum development council", status: "Forming" },
+  { title: "Founder, team, and advisors", status: "Coming soon" },
+  { title: "Research and evaluation framework", status: "In development" },
 ] as const;
 
 export function AudiencePathways() {
   return (
-    <section className="audience-pathways" aria-labelledby="pathways-title">
-      <div className="site-shell">
-        <div className="audience-pathways__heading">
-          <p className="eyebrow eyebrow--dark">Choose your way in</p>
-          <h2 id="pathways-title">A healthier online life takes all of us.</h2>
-        </div>
-        <div className="pathway-grid">
-          {pathways.map((pathway) => (
-            <article
-              key={pathway.audience}
-              className="pathway-card"
-              data-branch={pathway.audience}
-            >
-              <div className="pathway-card__top">
-                <span>{pathway.number}</span>
-                <p>{pathway.audience}</p>
-              </div>
-              <h3>{pathway.title}</h3>
-              <p>{pathway.body}</p>
-              <a href={pathway.href} aria-label={pathway.action}>
-                {pathway.action} <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-          ))}
-        </div>
-
-        <div className="future-foundation">
-          <div className="future-foundation__intro">
-            <p className="eyebrow eyebrow--dark">Built for what comes next</p>
-            <h2>Growing the foundation in public.</h2>
-            <p>
-              These spaces are intentional placeholders. As the program develops,
-              verified people, partners, evidence, and stories can replace them.
-            </p>
-          </div>
-          <div className="future-foundation__grid">
-            {futureFoundation.map((item, index) => (
-              <article key={item.title}>
-                <span>0{index + 1}</span>
-                <h3>{item.title}</h3>
-                <p>{item.status}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="home-finale">
-          <div>
-            <p className="eyebrow">The next signal starts here</p>
-            <h2>Help young people choose what happens next.</h2>
-          </div>
-          <div className="home-finale__actions">
-            <a className="button button--light" href="/schools#inquiry">
-              Start a school conversation
-            </a>
-            <a className="button button--signal" href="/partners#inquiry">
-              Become a founding partner
-            </a>
-          </div>
-        </div>
+    <div>
+      <div className="audience-grid">
+        {pathways.map((pathway) => (
+          <article className="audience-item" data-audience={pathway.key} key={pathway.audience}>
+            <span className="rule-index">{pathway.number} / {pathway.audience}</span>
+            <h3>{pathway.title}</h3>
+            <p>{pathway.body}</p>
+            <Link href={pathway.href}>
+              {pathway.action} <span aria-hidden="true">↗</span>
+            </Link>
+          </article>
+        ))}
       </div>
-    </section>
+      <div className="status-grid foundation-grid" aria-label="Program foundation status">
+        {futureFoundation.map((item, index) => (
+          <article className="status-item" key={item.title}>
+            <div>
+              <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+              <Badge variant="outline">{item.status}</Badge>
+            </div>
+            <h3>{item.title}</h3>
+            <p>Verified details will be published here as this part of the program develops.</p>
+          </article>
+        ))}
+      </div>
+    </div>
   );
 }

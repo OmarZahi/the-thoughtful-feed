@@ -4,7 +4,7 @@ export const homeContent = {
   hero: {
     eyebrow: "Helping young people live well online",
     title: "Your attention is yours.",
-    body: "A blended grades 4–12 curriculum of classroom lessons and human-led workshops for healthier habits, stronger judgment, online safety, and media literacy.",
+    body: "Practical classroom lessons and workshops for grades 4–12, built to strengthen digital habits, judgment, online safety, and media literacy.",
   },
   pausePrompts: [
     "What am I feeling?",

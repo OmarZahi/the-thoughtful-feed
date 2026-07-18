@@ -1,9 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import HomePage from "../app/page";
 
-describe("attention hero", () => {
-  it("states the mission and exposes stable actions", () => {
+describe("civic grid hero", () => {
+  it("states the program plainly and gives schools and partners equal entry", () => {
     render(<HomePage />);
 
     expect(
@@ -12,15 +12,15 @@ describe("attention hero", () => {
         name: "Your attention is yours.",
       }),
     ).toBeVisible();
-    expect(screen.getByText(/blended grades 4–12 curriculum/i)).toBeVisible();
+    expect(screen.getByText(/practical classroom lessons and workshops/i)).toBeVisible();
+    const pathways = within(screen.getByRole("navigation", { name: "Choose your path" }));
     expect(
-      screen.getByRole("link", { name: "Explore the curriculum" }),
-    ).toHaveAttribute("href", "/curriculum");
+      pathways.getByRole("link", { name: "For schools" }),
+    ).toHaveAttribute("href", "/schools");
     expect(
-      screen.getByRole("link", { name: "Bring it to your school" }),
-    ).toHaveAttribute("href", "/schools#inquiry");
-    expect(document.querySelector(".neural-experience")).toBeInTheDocument();
-    expect(document.querySelector("canvas.neural-field--journey")).toBeInTheDocument();
-    expect(screen.getByText("Inside the network")).toBeVisible();
+      pathways.getByRole("link", { name: "For partners" }),
+    ).toHaveAttribute("href", "/partners");
+    expect(document.querySelector("canvas")).not.toBeInTheDocument();
+    expect(document.querySelector(".neural-experience")).not.toBeInTheDocument();
   });
 });

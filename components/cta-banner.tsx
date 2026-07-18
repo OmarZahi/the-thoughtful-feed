@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
 type CtaBannerProps = {
   title: string;
   body: string;
@@ -16,20 +20,23 @@ export function CtaBanner({
   secondaryHref,
 }: CtaBannerProps) {
   return (
-    <section className="cta-banner">
-      <div>
-        <p className="eyebrow">Take the next step</p>
+    <section className="site-shell cta-banner">
+      <div className="cta-banner__copy">
+        <p className="eyebrow">Next step</p>
         <h2>{title}</h2>
         <p>{body}</p>
       </div>
       <div className="cta-banner__actions">
-        <a className="button button--light" href={primaryHref}>
-          {primaryLabel} <span aria-hidden="true">↗</span>
-        </a>
+        <Link className={buttonVariants({ variant: "default", size: "lg" })} href={primaryHref}>
+          {primaryLabel}
+        </Link>
         {secondaryLabel && secondaryHref ? (
-          <a className="button button--ghost" href={secondaryHref}>
+          <Link
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+            href={secondaryHref}
+          >
             {secondaryLabel}
-          </a>
+          </Link>
         ) : null}
       </div>
     </section>

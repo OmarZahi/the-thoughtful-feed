@@ -1,25 +1,100 @@
 import type { Metadata } from "next";
-import { CtaBanner } from "../../components/cta-banner";
-import { FutureModule } from "../../components/future-module";
-import { PageHero } from "../../components/page-hero";
+import { CtaBanner } from "@/components/cta-banner";
+import { FutureModule } from "@/components/future-module";
+import { PageHero } from "@/components/page-hero";
+import { SectionHeading } from "@/components/section-heading";
 
-export const metadata: Metadata = { title: "Funders & partners · The Thoughtful Feed" };
+export const metadata: Metadata = { title: "Partners · The Thoughtful Feed" };
 
 const partnershipTypes = [
-  { title: "Funding", body: "Support curriculum development, workshop delivery, evaluation, and access for the founding cohort." },
-  { title: "Research", body: "Help design responsible learning questions and a practical evidence strategy." },
-  { title: "Implementation", body: "Connect the program with schools, educators, facilitators, and community expertise." },
-  { title: "Strategic collaboration", body: "Contribute guidance in youth well-being, media literacy, education, and responsible technology." },
-];
+  ["Funding", "Support curriculum development, workshop delivery, evaluation, and access for the founding cohort."],
+  ["Research", "Help design responsible learning questions and a practical evidence strategy."],
+  ["Implementation", "Connect the program with schools, educators, facilitators, and community expertise."],
+  ["Strategic collaboration", "Contribute guidance in youth well-being, media literacy, education, and responsible technology."],
+] as const;
+
+const commitments = [
+  ["Targets stay targets", "We will not present 5 pilot schools or 500 students as achieved impact."],
+  ["Evidence before claims", "Findings will be published only after responsible evaluation and analysis."],
+  ["Student privacy", "The public site does not collect student responses, profiles, or social-media information."],
+] as const;
 
 export default function PartnersPage() {
   return (
-    <main id="main-content" className="inner-page">
-      <PageHero eyebrow="Funders & partners" title="Help build the first 500-student cohort." body="Early support creates the time, expertise, and learning conditions needed to build responsibly before scaling." accent="Founding-year target · 500 students" />
-      <section className="content-section site-shell"><div className="section-heading"><p className="eyebrow">Ways to partner</p><h2>Support can take more than one form.</h2></div><div className="card-grid">{partnershipTypes.map((item, index) => <article className="content-card content-card--glow" key={item.title}><span className="card-index">0{index + 1}</span><h3>{item.title}</h3><p>{item.body}</p></article>)}</div></section>
-      <section className="content-section content-section--light"><div className="site-shell split-section"><div className="section-heading"><p className="eyebrow eyebrow--dark">What support enables</p><h2>Build, deliver, learn, improve.</h2></div><div className="signal-steps"><span>Curriculum development</span><i>→</i><span>Pilot delivery</span><i>→</i><span>Responsible evaluation</span><i>→</i><span>Refinement</span></div></div></section>
-      <section className="content-section site-shell"><div className="section-heading"><p className="eyebrow">Trust, earned honestly</p><h2>Founding partners</h2><p>Confirmed partners and supporters will appear here.</p></div><div className="partner-wall" aria-label="Future partner recognition"><div>Future funding partner</div><div>Future research partner</div><div>Future school network</div><div>Future implementation partner</div></div><div className="future-grid future-grid--compact"><FutureModule title="Partner story" description="A future account of why a confirmed partner chose to support this work." /><FutureModule title="Advisory network" description="Recognized advisors will appear only after roles and permission are confirmed." /></div></section>
-      <div id="inquiry" className="site-shell"><CtaBanner title="Help turn the first signal into a responsible program." body="Let’s discuss funding, research, implementation, or strategic partnership." primaryLabel="Start a partner conversation" primaryHref="/contact#partner" secondaryLabel="Review our goals" secondaryHref="/impact" /></div>
+    <main id="main-content">
+      <PageHero
+        eyebrow="Partners"
+        title="Build the first cohort with us."
+        body="Early support creates the time, expertise, and learning conditions needed to build responsibly before scaling."
+        accent="First-year target · 500 students"
+      />
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="01 / Support types" title="Support can take more than one form." />
+          <ol className="rule-list">
+            {partnershipTypes.map(([title, body], index) => (
+              <li key={title}>
+                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                <strong>{title}</strong>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section-block section-block--muted">
+        <div className="site-shell">
+          <SectionHeading index="02 / What support enables" title="Build. Deliver. Learn. Improve." body="Support connects the work that happens before a pilot with the learning that must happen after it." />
+          <ol className="pause-grid" aria-label="What partner support enables">
+            {["Curriculum development", "Pilot delivery", "Responsible evaluation", "Refinement"].map((item, index) => (
+              <li className="pause-step" key={item}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <p>{item}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section-block section-block--ink">
+        <div className="site-shell">
+          <SectionHeading index="03 / Trust commitments" title="Trust is earned through clear boundaries." />
+          <ol className="rule-list rule-list--light">
+            {commitments.map(([title, body], index) => (
+              <li key={title}>
+                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                <strong>{title}</strong>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="04 / Recognition" title="Founding partners" body="Confirmed partners and supporters will appear here." />
+          <div className="status-grid">
+            <FutureModule title="Funding partner" description="Recognition will follow a confirmed role and permission." status="Coming soon" />
+            <FutureModule title="Research partner" description="Methods and collaboration will be described only after confirmation." status="Coming soon" />
+            <FutureModule title="School network" description="Participating networks will be named with explicit permission." status="Coming soon" />
+            <FutureModule title="Advisory network" description="Advisors will appear only after roles and permission are confirmed." status="Forming" />
+          </div>
+        </div>
+      </section>
+
+      <div id="inquiry">
+        <CtaBanner
+          title="Help make responsible development possible."
+          body="Prepare your organization, area of interest, and the support or expertise you may contribute."
+          primaryLabel="Start a partner conversation"
+          primaryHref="/contact#partner"
+          secondaryLabel="Review our targets"
+          secondaryHref="/impact"
+        />
+      </div>
     </main>
   );
 }

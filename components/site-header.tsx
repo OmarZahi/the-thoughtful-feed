@@ -1,5 +1,20 @@
+"use client";
+
+import { ArrowUpRightIcon, ListIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { audienceActions, primaryNavigation, siteMeta } from "../content/site";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { primaryNavigation, siteMeta, utilityNavigation } from "../content/site";
+
+const navigation = [...primaryNavigation, ...utilityNavigation];
 
 export function SiteHeader() {
   return (
@@ -9,31 +24,70 @@ export function SiteHeader() {
       </a>
       <div className="site-shell site-header__inner">
         <Link className="brand" href="/" aria-label={`${siteMeta.name} home`}>
-          <span className="brand__mark" aria-hidden="true">
-            <i />
-          </span>
-          <span>{siteMeta.name}</span>
+          {siteMeta.name}
         </Link>
+
         <nav className="desktop-nav" aria-label="Primary">
           {primaryNavigation.map((item) => (
-            <a key={item.href} href={item.href}>
+            <Link key={item.href} href={item.href}>
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
-        <details className="mobile-menu">
-          <summary>Menu</summary>
-          <nav aria-label="Mobile">
-            {primaryNavigation.map((item) => (
-              <a key={item.href} href={item.href}>
+
+        <div className="header-actions">
+          <nav className="utility-nav" aria-label="Utility">
+            {utilityNavigation.map((item) => (
+              <Link key={item.href} href={item.href}>
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
-        </details>
-        <a className="button button--signal header-action" href={audienceActions[0].href}>
-          {audienceActions[0].label}
-        </a>
+          <Link className="header-cta" href="/contact">
+            Start a conversation
+          </Link>
+        </div>
+
+        <Sheet>
+          <SheetTrigger
+            render={
+              <Button
+                className="mobile-nav-trigger"
+                variant="ghost"
+                size="icon"
+                aria-label="Open navigation"
+              />
+            }
+          >
+            <ListIcon aria-hidden="true" />
+          </SheetTrigger>
+          <SheetContent side="right" aria-label="Site navigation">
+            <SheetHeader>
+              <SheetTitle>Site navigation</SheetTitle>
+              <SheetDescription>Choose where you want to begin.</SheetDescription>
+            </SheetHeader>
+            <nav className="mobile-sheet__nav" aria-label="Mobile">
+              {navigation.map((item, index) => (
+                <Link key={item.href} href={item.href}>
+                  <span>{item.label}</span>
+                  <span className="rule-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </Link>
+              ))}
+            </nav>
+            <Link
+              className={cn(
+                buttonVariants({ variant: "default", size: "lg" }),
+                "mobile-sheet__action",
+              )}
+              href="/contact"
+            >
+              Start a conversation
+              <ArrowUpRightIcon aria-hidden="true" />
+            </Link>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   );

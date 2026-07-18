@@ -1,7 +1,15 @@
 export type NavigationItem = { label: string; href: string };
 
+export type AudienceKey = "school" | "partner" | "collaborator";
+
+export type StatusKind =
+  | "target"
+  | "in-development"
+  | "forming"
+  | "coming-soon";
+
 export type AudienceAction = {
-  audience: "school" | "partner";
+  audience: AudienceKey;
   label: string;
   href: string;
   description: string;

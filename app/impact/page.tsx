@@ -1,20 +1,87 @@
 import type { Metadata } from "next";
-import { CtaBanner } from "../../components/cta-banner";
-import { FutureModule } from "../../components/future-module";
-import { PageHero } from "../../components/page-hero";
-import { homeContent } from "../../content/home";
+import { CtaBanner } from "@/components/cta-banner";
+import { FutureModule } from "@/components/future-module";
+import { PageHero } from "@/components/page-hero";
+import { SectionHeading } from "@/components/section-heading";
+import { homeContent } from "@/content/home";
 
 export const metadata: Metadata = { title: "Impact · The Thoughtful Feed" };
 
+const intendedOutcomes = [
+  "Recognize attention-grabbing and persuasive patterns.",
+  "Create a pause before reacting to pressure.",
+  "Make safer, kinder, and more informed choices.",
+  "Understand how algorithms and information influence them.",
+] as const;
+
 export default function ImpactPage() {
   return (
-    <main id="main-content" className="inner-page">
-      <PageHero eyebrow="Impact" title="Goals now. Evidence as we learn." body="We are building the measurement foundation before making claims. This page distinguishes clearly between what we intend to do and what has been achieved." accent="Transparent from the beginning" />
-      <section className="content-section site-shell"><div className="section-heading"><p className="eyebrow">First-year targets</p><h2>A focused starting point.</h2></div><div className="target-grid">{homeContent.targets.map((target) => <article key={target.label}><span>{target.value}</span><h3>{target.label}</h3><p>{target.qualifier}</p></article>)}</div></section>
-      <section className="content-section content-section--light"><div className="site-shell"><div className="section-heading"><p className="eyebrow eyebrow--dark">Intended student outcomes</p><h2>What we hope students become more able to do.</h2></div><div className="outcome-list"><p>Recognize attention-grabbing and persuasive patterns.</p><p>Create a pause before reacting to pressure.</p><p>Make safer, kinder, and more informed choices.</p><p>Understand how algorithms and information influence them.</p></div></div></section>
-      <section className="content-section site-shell"><div className="section-heading"><p className="eyebrow">Evidence foundation</p><h2>Research and evaluation</h2></div><div className="future-grid"><FutureModule title="Evaluation framework" description="Learning questions, methods, privacy boundaries, and indicators will be published before results are claimed." /><FutureModule title="Research collaboration" description="A future home for confirmed research partners, methods, and ethical review." /><FutureModule title="Findings and reports" description="Verified findings will replace this module after the first cohort and responsible analysis." /></div></section>
-      <section className="content-section site-shell content-section--tight"><div className="section-heading"><p className="eyebrow">Stories with evidence</p><h2>Case studies</h2></div><div className="future-grid"><FutureModule title="School implementation case study" description="Future documentation of context, delivery, learning, and limitations." /><FutureModule title="Curriculum learning brief" description="Future synthesis of what changed in the framework and why." /></div></section>
-      <div className="site-shell"><CtaBanner title="Help us build evidence responsibly." body="We welcome partners who care about useful evaluation, honest limitations, and student privacy." primaryLabel="Discuss research or funding" primaryHref="/contact#partner" /></div>
+    <main id="main-content">
+      <PageHero
+        eyebrow="Impact"
+        title="Targets first. Evidence when it exists."
+        body="This page separates first-year targets, intended outcomes, planned evaluation, and future evidence so early ambition is never presented as a verified result."
+        accent="No impact claims yet"
+      />
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="01 / First-year targets" title="A focused starting point." body="These are program targets only. They do not describe completed delivery or achieved outcomes." />
+          <div className="metric-grid">
+            {homeContent.targets.map((target) => (
+              <article className="metric-item" data-metric key={target.label}>
+                <span className="index-label">First-year target</span>
+                <strong>{target.value}</strong>
+                <h3>{target.label}</h3>
+                <p>Target, not verified impact.</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-block section-block--muted">
+        <div className="site-shell">
+          <SectionHeading index="02 / Intended outcomes" title="What we hope students become more able to do." body="These outcomes describe the direction of the curriculum, not measured results." />
+          <ol className="rule-list">
+            {intendedOutcomes.map((outcome, index) => (
+              <li key={outcome}>
+                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                <strong>{outcome}</strong>
+                <span>Intended outcome</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="03 / Evaluation plans" title="Research and evaluation" body="Learning questions, methods, privacy boundaries, and indicators will be published before results are claimed." />
+          <div className="status-grid">
+            <FutureModule title="Evaluation framework" description="Planned learning questions, indicators, methods, and limitations." />
+            <FutureModule title="Research collaboration" description="A future home for confirmed research partners, methods, and ethical review." />
+            <FutureModule title="Findings and reports" description="Verified findings can appear after a cohort and responsible analysis." />
+          </div>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="04 / Future evidence" title="Case studies" body="These modules remain explicitly incomplete until real implementation and evidence exist." />
+          <div className="status-grid">
+            <FutureModule title="School implementation case study" description="Future documentation of context, delivery, learning, and limitations." />
+            <FutureModule title="Curriculum learning brief" description="Future synthesis of what changed in the framework and why." />
+          </div>
+        </div>
+      </section>
+
+      <CtaBanner
+        title="Help build evidence responsibly."
+        body="We welcome partners who care about useful evaluation, honest limitations, and student privacy."
+        primaryLabel="Discuss research or funding"
+        primaryHref="/contact#partner"
+      />
     </main>
   );
 }

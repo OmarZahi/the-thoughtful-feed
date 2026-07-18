@@ -30,15 +30,16 @@ test("server-renders the complete homepage journey", async () => {
   const html = await response.text();
   for (const copy of [
     "Your attention is yours.",
-    "The feed moves fast.",
+    "Four practical capabilities for life online.",
+    "Three questions before the next move.",
     "Practice the pause before it matters.",
-    "Four capacities. One connected life online.",
-    "The first signal we want to create.",
-    "A healthier online life takes all of us.",
+    "The focus changes as students grow.",
+    "Start focused. Learn carefully.",
+    "Schools and partners build the first cohort together.",
   ]) {
     assert.ok(html.includes(copy), `expected homepage to include: ${copy}`);
   }
-  assert.match(html, /neural-experience/);
+  assert.doesNotMatch(html, /neural-experience|<canvas|gradient/i);
   assert.doesNotMatch(
     html,
     /repair neurons|fix the frontal cortex|treats? a neurological/i,
@@ -50,13 +51,13 @@ test("server-renders the complete homepage journey", async () => {
 });
 
 const publicRoutes = [
-  ["/curriculum", "A curriculum for life online."],
-  ["/schools", "Bring thoughtful digital learning to your school."],
-  ["/partners", "Help build the first 500-student cohort."],
-  ["/impact", "Goals now. Evidence as we learn."],
-  ["/about", "Built from a deeply personal question."],
-  ["/faq", "Questions deserve clear answers."],
-  ["/contact", "Start the right conversation."],
+  ["/curriculum", "Practical learning for life online."],
+  ["/schools", "A pilot built around your school."],
+  ["/partners", "Build the first cohort with us."],
+  ["/impact", "Targets first. Evidence when it exists."],
+  ["/about", "Why this work exists."],
+  ["/faq", "Clear answers about an evolving program."],
+  ["/contact", "Start a focused conversation."],
 ];
 
 for (const [pathname, heading] of publicRoutes) {
@@ -65,6 +66,7 @@ for (const [pathname, heading] of publicRoutes) {
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.ok(html.includes(heading), `expected ${pathname} to include its heading`);
+    assert.doesNotMatch(html, /neural-experience|<canvas|gradient/i);
     assert.doesNotMatch(
       html,
       /repair neurons|fix the frontal cortex|treats? a neurological/i,

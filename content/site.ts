@@ -9,24 +9,31 @@ export const siteMeta = {
 
 export const primaryNavigation: NavigationItem[] = [
   { label: "Curriculum", href: "/curriculum" },
-  { label: "For schools", href: "/schools" },
-  { label: "Funders & partners", href: "/partners" },
+  { label: "Schools", href: "/schools" },
+  { label: "Partners", href: "/partners" },
   { label: "Impact", href: "/impact" },
   { label: "About", href: "/about" },
-  { label: "FAQ", href: "/faq" },
 ];
+
+export const utilityNavigation: NavigationItem[] = [{ label: "FAQ", href: "/faq" }];
 
 export const audienceActions: AudienceAction[] = [
   {
     audience: "school",
-    label: "Bring it to your school",
+    label: "For schools",
     href: "/schools#inquiry",
     description: "Explore a pilot for your school or district.",
   },
   {
     audience: "partner",
-    label: "Fund the first 500",
+    label: "For partners",
     href: "/partners#inquiry",
     description: "Help build and evaluate the founding cohort.",
+  },
+  {
+    audience: "collaborator",
+    label: "For collaborators",
+    href: "/contact#collaborate",
+    description: "Contribute curriculum, research, or implementation expertise.",
   },
 ];

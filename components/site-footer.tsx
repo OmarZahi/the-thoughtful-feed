@@ -1,4 +1,10 @@
-import { audienceActions, primaryNavigation, siteMeta } from "../content/site";
+import Link from "next/link";
+import {
+  audienceActions,
+  primaryNavigation,
+  siteMeta,
+  utilityNavigation,
+} from "../content/site";
 
 export function SiteFooter() {
   return (
@@ -9,18 +15,22 @@ export function SiteFooter() {
           <p>{siteMeta.tagline}</p>
         </div>
         <nav aria-label="Footer">
-          {primaryNavigation.map((item) => (
-            <a key={item.href} href={item.href}>
+          {[...primaryNavigation, ...utilityNavigation].map((item) => (
+            <Link key={item.href} href={item.href}>
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="site-footer__actions">
           {audienceActions.map((action) => (
-            <a key={action.href} href={action.href}>
+            <Link key={action.href} href={action.href}>
               {action.label} <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           ))}
+        </div>
+        <div className="site-footer__meta">
+          <span>Grades 4–12 · Curriculum in development</span>
+          <span>No student data collected</span>
         </div>
       </div>
     </footer>

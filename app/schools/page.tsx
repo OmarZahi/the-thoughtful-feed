@@ -1,20 +1,104 @@
 import type { Metadata } from "next";
-import { CtaBanner } from "../../components/cta-banner";
-import { FutureModule } from "../../components/future-module";
-import { PageHero } from "../../components/page-hero";
+import { CtaBanner } from "@/components/cta-banner";
+import { FutureModule } from "@/components/future-module";
+import { PageHero } from "@/components/page-hero";
+import { SectionHeading } from "@/components/section-heading";
 
 export const metadata: Metadata = { title: "For schools · The Thoughtful Feed" };
 
-const receives = ["Age-aware classroom lessons for grades 4–12", "Facilitated workshops that turn concepts into practice", "Implementation guidance for school leaders and educators", "A structured feedback loop to improve the curriculum responsibly"];
+const pilotFit = [
+  ["Grades 4–12", "A school looking for age-aware learning across one or more current grade bands."],
+  ["Shared ownership", "Leaders and educators willing to prepare, deliver, and reflect with the program."],
+  ["Responsible learning", "A commitment to useful feedback without publishing or collecting student profiles."],
+] as const;
+
+const responsibilities = [
+  "Identify the participating grade bands and school point person.",
+  "Coordinate educators, delivery conditions, and family communication.",
+  "Make room for responsible reflection after lessons and workshops.",
+] as const;
+
+const pathway = [
+  ["Fit", "Explore school goals, grade bands, and readiness."],
+  ["Prepare", "Align delivery, educators, and communication."],
+  ["Learn", "Run classroom lessons and facilitated workshops."],
+  ["Reflect", "Gather responsible feedback and improve the framework."],
+] as const;
 
 export default function SchoolsPage() {
   return (
-    <main id="main-content" className="inner-page">
-      <PageHero eyebrow="For schools" title="Bring thoughtful digital learning to your school." body="Join a founding pilot designed to help students build healthier habits, stronger judgment, online safety, and media literacy." accent="First-year goal · 5 pilot schools" />
-      <section className="content-section site-shell"><div className="split-section"><div className="section-heading"><p className="eyebrow">A learning partnership</p><h2>What schools receive.</h2><p>The pilot is structured around practical delivery and honest learning—not a one-size-fits-all rollout.</p></div><div className="feature-list">{receives.map((item, index) => <div key={item}><span>0{index + 1}</span><p>{item}</p></div>)}</div></div></section>
-      <section className="content-section content-section--light"><div className="site-shell"><div className="section-heading"><p className="eyebrow eyebrow--dark">Pilot pathway</p><h2>From first conversation to reflection.</h2></div><ol className="timeline"><li><strong>Fit</strong><span>Explore school goals, grade bands, and readiness.</span></li><li><strong>Prepare</strong><span>Align delivery, educators, schedule, and communication.</span></li><li><strong>Learn</strong><span>Run classroom lessons and facilitated workshops.</span></li><li><strong>Reflect</strong><span>Gather responsible feedback and improve the framework.</span></li></ol></div></section>
-      <section className="content-section site-shell"><div className="section-heading"><p className="eyebrow">Future evidence</p><h2>School stories</h2><p>This space is ready for real school voices once pilots begin.</p></div><div className="future-grid"><FutureModule title="Pilot-school story" description="A future account of implementation, educator perspective, and lessons learned." /><FutureModule title="Educator reflection" description="A future space for the voices of teachers and facilitators using the curriculum." /><FutureModule title="Student-informed learning" description="Aggregated, privacy-respecting themes from future evaluation—not individual student profiles." /></div></section>
-      <div id="inquiry" className="site-shell"><CtaBanner title="Could your school be one of the first five?" body="Tell us about your students, priorities, and the grade bands you want to serve." primaryLabel="Start a school conversation" primaryHref="/contact#school" secondaryLabel="Read the curriculum" secondaryHref="/curriculum" /></div>
+    <main id="main-content">
+      <PageHero
+        eyebrow="Schools"
+        title="A pilot built around your school."
+        body="The founding pilot is designed to fit school context while helping students strengthen digital habits, judgment, safety, and media literacy."
+        accent="First-year target · 5 pilot schools"
+      />
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="01 / Pilot fit" title="A focused learning partnership." body="The pilot is intended for schools ready to deliver practical learning and help the framework improve responsibly." />
+          <ol className="rule-list">
+            {pilotFit.map(([title, body], index) => (
+              <li key={title}>
+                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                <strong>{title}</strong>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section-block section-block--muted">
+        <div className="site-shell split-layout">
+          <SectionHeading index="02 / Responsibilities" title="What schools prepare." body="Clear ownership at the school level helps the program stay useful, safe, and workable." />
+          <ol className="rule-list">
+            {responsibilities.map((item, index) => (
+              <li key={item}>
+                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                <strong>{item}</strong>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="03 / Delivery pathway" title="From first conversation to reflection." />
+          <ol className="pause-grid" aria-label="School pilot pathway">
+            {pathway.map(([title, body], index) => (
+              <li className="pause-step" key={title}>
+                <span>{String(index + 1).padStart(2, "0")} / {title}</span>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="04 / Future evidence" title="School stories" body="This space is reserved for real school voices once pilots begin." />
+          <div className="status-grid">
+            <FutureModule title="Pilot-school story" description="A future account of implementation, educator perspective, and lessons learned." />
+            <FutureModule title="Educator reflection" description="A future space for teachers and facilitators using the curriculum." />
+            <FutureModule title="Student-informed learning" description="Aggregated, privacy-respecting themes from future evaluation, not individual student profiles." />
+          </div>
+        </div>
+      </section>
+
+      <div id="inquiry">
+        <CtaBanner
+          title="Could your school be one of the first five?"
+          body="Prepare your role, school or district, location, relevant grade bands, and the reason for your interest."
+          primaryLabel="Start a school conversation"
+          primaryHref="/contact#school"
+          secondaryLabel="Read the curriculum"
+          secondaryHref="/curriculum"
+        />
+      </div>
     </main>
   );
 }

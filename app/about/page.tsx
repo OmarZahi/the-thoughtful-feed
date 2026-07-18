@@ -1,18 +1,70 @@
 import type { Metadata } from "next";
-import { CtaBanner } from "../../components/cta-banner";
-import { FutureModule } from "../../components/future-module";
-import { PageHero } from "../../components/page-hero";
+import { CtaBanner } from "@/components/cta-banner";
+import { FutureModule } from "@/components/future-module";
+import { PageHero } from "@/components/page-hero";
+import { SectionHeading } from "@/components/section-heading";
 
 export const metadata: Metadata = { title: "About · The Thoughtful Feed" };
 
+const principles = [
+  ["Human before digital", "Technology is part of the context. Student dignity, relationships, and agency come first."],
+  ["Practice before preaching", "Students need chances to rehearse decisions, not only hear rules."],
+  ["Evidence before claims", "Targets, intended outcomes, and verified results must stay distinct."],
+  ["Grow with schools", "The framework improves through thoughtful partnership and honest feedback."],
+] as const;
+
 export default function AboutPage() {
   return (
-    <main id="main-content" className="inner-page">
-      <PageHero eyebrow="About" title="Built from a deeply personal question." body="What would it look like to teach young people how to live well online—not only warn them about what could go wrong?" accent="Warmth, agency, and practical learning" />
-      <section className="content-section site-shell"><div className="founder-note"><div><p className="eyebrow">Origin</p><h2>Founder’s note</h2></div><blockquote>“The idea began close to home: seeing my younger sister, my siblings, and children around me struggle to build a healthy relationship with social media. I wanted young people to have practical tools—not fear—to understand what they feel, what influences them, and what they can choose next.”</blockquote></div></section>
-      <section className="content-section content-section--light"><div className="site-shell"><div className="section-heading"><p className="eyebrow eyebrow--dark">Guiding principles</p><h2>How we intend to build.</h2></div><div className="principles"><article><strong>Human before digital</strong><p>Technology is part of the context. Student dignity, relationships, and agency come first.</p></article><article><strong>Practice before preaching</strong><p>Students need chances to rehearse decisions, not only hear rules.</p></article><article><strong>Evidence before claims</strong><p>We will distinguish targets, intended outcomes, and verified results.</p></article><article><strong>Grow with schools</strong><p>The framework improves through thoughtful partnership and honest feedback.</p></article></div></div></section>
-      <section className="content-section site-shell"><div className="section-heading"><p className="eyebrow">People behind the work</p><h2>Team and advisors</h2><p>The structure is ready to introduce people as the founding team and advisory network take shape.</p></div><div className="future-grid"><FutureModule title="Founder profile" description="A complete founder biography, role, and professional background will appear here when finalized." status="Profile in preparation" /><FutureModule title="Curriculum development team" description="Future profiles for educators, learning designers, and youth well-being contributors." /><FutureModule title="Advisors" description="Confirmed advisors in education, media literacy, research, and responsible technology." /><FutureModule title="Student and educator voice" description="A responsible future model for informing development without publishing student data." /></div></section>
-      <div className="site-shell"><CtaBanner title="Want to help build this thoughtfully?" body="We welcome conversations with educators, curriculum experts, researchers, funders, and implementation partners." primaryLabel="Introduce yourself" primaryHref="/contact#collaborate" /></div>
+    <main id="main-content">
+      <PageHero
+        eyebrow="About"
+        title="Why this work exists."
+        body="The Thoughtful Feed begins with a practical question: what would it look like to teach young people how to live well online, not only warn them about what could go wrong?"
+        accent="Early-stage program"
+      />
+
+      <section className="section-block">
+        <div className="site-shell split-layout">
+          <SectionHeading index="01 / Origin" title="Founder’s note" />
+          <blockquote className="quote-block">
+            The idea began close to home: seeing my younger sister, my siblings, and children around me struggle to build a healthy relationship with social media. I wanted young people to have practical tools—not fear—to understand what they feel, what influences them, and what they can choose next.
+          </blockquote>
+        </div>
+      </section>
+
+      <section className="section-block section-block--muted">
+        <div className="site-shell">
+          <SectionHeading index="02 / Operating principles" title="How we intend to build." />
+          <ol className="rule-list">
+            {principles.map(([title, body], index) => (
+              <li key={title}>
+                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                <strong>{title}</strong>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section-block">
+        <div className="site-shell">
+          <SectionHeading index="03 / People" title="Team and advisors" body="No team or advisor profiles are being claimed yet. Verified names, roles, and backgrounds will appear only when finalized and approved for publication." />
+          <div className="status-grid">
+            <FutureModule title="Founder profile" description="A complete biography, role, and professional background will appear when finalized." status="Profile in preparation" />
+            <FutureModule title="Curriculum development team" description="Future profiles for educators, learning designers, and youth well-being contributors." status="Forming" />
+            <FutureModule title="Advisors" description="Confirmed advisors in education, media literacy, research, and responsible technology." status="Forming" />
+            <FutureModule title="Student and educator voice" description="A responsible future model for informing development without publishing student data." />
+          </div>
+        </div>
+      </section>
+
+      <CtaBanner
+        title="Want to help build this thoughtfully?"
+        body="We welcome conversations with educators, curriculum experts, researchers, funders, and implementation partners."
+        primaryLabel="Introduce yourself"
+        primaryHref="/contact#collaborate"
+      />
     </main>
   );
 }
