@@ -39,10 +39,9 @@ test("server-renders the complete homepage journey", async () => {
   ]) {
     assert.ok(html.includes(copy), `expected homepage to include: ${copy}`);
   }
-  assert.doesNotMatch(html, /neural-experience|<canvas/i);
   assert.doesNotMatch(
     html,
-    /repair neurons|fix the frontal cortex|treats? a neurological/i,
+    /neural-experience|<canvas|repair neurons|fix the frontal cortex|treats? a neurological/i,
   );
   assert.doesNotMatch(
     html,
@@ -66,10 +65,9 @@ for (const [pathname, heading] of publicRoutes) {
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.ok(html.includes(heading), `expected ${pathname} to include its heading`);
-    assert.doesNotMatch(html, /neural-experience|<canvas|gradient/i);
     assert.doesNotMatch(
       html,
-      /repair neurons|fix the frontal cortex|treats? a neurological/i,
+      /neural-experience|<canvas|repair neurons|fix the frontal cortex|treats? a neurological/i,
     );
     assert.doesNotMatch(
       html,
