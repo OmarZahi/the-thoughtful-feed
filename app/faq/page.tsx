@@ -40,7 +40,7 @@ const categoryTones = ["yellow", "mint", "coral"] as const;
 
 export default function FaqPage() {
   return (
-    <main data-route="faq" id="main-content">
+    <main data-route="faq" id="main-content" tabIndex={-1}>
       <PageHero
         eyebrow="FAQ"
         title="Clear answers about an evolving program."

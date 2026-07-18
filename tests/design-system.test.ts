@@ -111,6 +111,20 @@ describe("civic grid design guard", () => {
     }
   });
 
+  it("uses contrasting focus rings on light and dark signal surfaces", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toContain("--focus-ring-on-light: var(--ink);");
+    expect(css).toContain("--focus-ring-on-dark: #ffffff;");
+    expect(css).toContain("--ring: var(--focus-ring-on-light);");
+    expect(css).toMatch(
+      /\[data-tone="ink"\],\s*\[data-tone="violet"\],\s*\.site-footer\s*\{\s*--ring: var\(--focus-ring-on-dark\);/,
+    );
+    expect(css).toMatch(
+      /\[data-tone="paper"\],\s*\[data-tone="yellow"\],\s*\[data-tone="coral"\],\s*\[data-tone="mint"\]\s*\{\s*--ring: var\(--focus-ring-on-light\);/,
+    );
+  });
+
   it("uses opaque ink for audience pathway body copy", () => {
     const css = source("app/globals.css");
 

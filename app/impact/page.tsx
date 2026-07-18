@@ -16,7 +16,7 @@ const intendedOutcomes = [
 
 export default function ImpactPage() {
   return (
-    <main data-route="impact" id="main-content">
+    <main data-route="impact" id="main-content" tabIndex={-1}>
       <PageHero
         eyebrow="Impact"
         title="Targets first. Evidence when it exists."

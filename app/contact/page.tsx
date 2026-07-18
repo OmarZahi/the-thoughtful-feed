@@ -38,7 +38,7 @@ const tones = ["yellow", "coral", "mint"] as const;
 
 export default function ContactPage() {
   return (
-    <main data-route="contact" id="main-content">
+    <main data-route="contact" id="main-content" tabIndex={-1}>
       <PageHero
         eyebrow="Contact"
         title="Start a focused conversation."

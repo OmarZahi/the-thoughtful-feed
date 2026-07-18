@@ -17,7 +17,7 @@ const principleTones = ["yellow", "coral", "mint", "paper"] as const;
 
 export default function AboutPage() {
   return (
-    <main data-route="about" id="main-content">
+    <main data-route="about" id="main-content" tabIndex={-1}>
       <PageHero
         eyebrow="About"
         title="Why this work exists."
@@ -55,9 +55,9 @@ export default function AboutPage() {
         <div className="site-shell">
           <SectionHeading index="03 / People" title="Team and advisors" body="No team or advisor profiles are being claimed yet. Verified names, roles, and backgrounds will appear only when finalized and approved for publication." />
           <div className="status-grid about-status-rows">
-            <FutureModule title="Founder profile" description="A complete biography, role, and professional background will appear when finalized." status="Profile in preparation" />
-            <FutureModule title="Curriculum development team" description="Future profiles for educators, learning designers, and youth well-being contributors." status="Forming" />
-            <FutureModule title="Advisors" description="Confirmed advisors in education, media literacy, research, and responsible technology." status="Forming" />
+            <FutureModule title="Founder profile" description="A complete biography, role, and professional background will appear when finalized." statusKind="in-development" />
+            <FutureModule title="Curriculum development team" description="Future profiles for educators, learning designers, and youth well-being contributors." statusKind="forming" />
+            <FutureModule title="Advisors" description="Confirmed advisors in education, media literacy, research, and responsible technology." statusKind="forming" />
             <FutureModule title="Student and educator voice" description="A responsible future model for informing development without publishing student data." />
           </div>
         </div>

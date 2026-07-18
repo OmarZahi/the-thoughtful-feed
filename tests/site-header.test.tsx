@@ -26,6 +26,14 @@ describe("site header", () => {
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveClass("size-12");
   });
 
+  it("uses a 48px mobile sheet close target", async () => {
+    render(<SiteHeader />);
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    const dialog = await screen.findByRole("dialog", { name: "Site navigation" });
+
+    expect(within(dialog).getByRole("button", { name: "Close" })).toHaveClass("size-12");
+  });
+
   it("moves focus into the mobile sheet, dismisses it, and restores the trigger", async () => {
     render(<SiteHeader />);
     const trigger = screen.getByRole("button", { name: "Open navigation" });
@@ -41,11 +49,38 @@ describe("site header", () => {
     expect(trigger).toHaveFocus();
   });
 
+  it("dismisses the mobile sheet when the current-route link is activated", async () => {
+    window.history.replaceState({}, "", "/curriculum");
+    render(<SiteHeader />);
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    const dialog = await screen.findByRole("dialog", { name: "Site navigation" });
+    const curriculumLink = within(dialog).getByRole("link", { name: /Curriculum/ });
+    curriculumLink.addEventListener("click", (event) => event.preventDefault());
+
+    fireEvent.click(curriculumLink);
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    window.history.replaceState({}, "", "/");
+  });
+
   it("puts the skip link first and targets the shared main landmark", () => {
     const { container } = render(<SiteHeader />);
     const skipLink = screen.getByRole("link", { name: "Skip to content" });
 
     expect(skipLink).toHaveAttribute("href", "#main-content");
     expect(container.querySelector("header")?.firstElementChild).toBe(skipLink);
+  });
+
+  it("moves focus to the shared main landmark when the skip link is activated", () => {
+    render(
+      <>
+        <SiteHeader />
+        <main id="main-content" tabIndex={-1}>Content</main>
+      </>,
+    );
+
+    fireEvent.click(screen.getByRole("link", { name: "Skip to content" }));
+
+    expect(screen.getByRole("main")).toHaveFocus();
   });
 });

@@ -26,7 +26,9 @@
   --destructive: var(--ink);
   --border: #77736b;
   --input: #77736b;
-  --ring: var(--ink);
+  --focus-ring-on-light: var(--ink);
+  --focus-ring-on-dark: #ffffff;
+  --ring: var(--focus-ring-on-light);
   --chart-1: var(--ink);
   --chart-2: var(--signal-yellow);
   --chart-3: var(--signal-coral);
@@ -94,6 +96,19 @@
 [data-tone="violet"] { background: var(--signal-violet); color: #ffffff; }
 [data-tone="paper"] { background: var(--paper); color: var(--ink); }
 [data-tone="ink"] { background: var(--ink); color: #ffffff; }
+
+[data-tone="ink"],
+[data-tone="violet"],
+.site-footer {
+  --ring: var(--focus-ring-on-dark);
+}
+
+[data-tone="paper"],
+[data-tone="yellow"],
+[data-tone="coral"],
+[data-tone="mint"] {
+  --ring: var(--focus-ring-on-light);
+}
 
 @layer base {
   * {

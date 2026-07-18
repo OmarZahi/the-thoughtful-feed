@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -17,9 +18,13 @@ import { primaryNavigation, siteMeta, utilityNavigation } from "../content/site"
 const navigation = [...primaryNavigation, ...utilityNavigation];
 
 export function SiteHeader() {
+  function focusMainContent() {
+    document.getElementById("main-content")?.focus();
+  }
+
   return (
     <header className="site-header">
-      <a className="skip-link" href="#main-content">
+      <a className="skip-link" href="#main-content" onClick={focusMainContent}>
         Skip to content
       </a>
       <div className="site-shell site-header__inner">
@@ -69,24 +74,34 @@ export function SiteHeader() {
             </SheetHeader>
             <nav className="mobile-sheet__nav" aria-label="Mobile">
               {navigation.map((item, index) => (
-                <Link key={item.href} href={item.href}>
+                <SheetClose
+                  key={item.href}
+                  nativeButton={false}
+                  render={<Link href={item.href} role="link" />}
+                >
                   <span>{item.label}</span>
                   <span className="rule-index" aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                </Link>
+                </SheetClose>
               ))}
             </nav>
-            <Link
-              className={cn(
-                buttonVariants({ variant: "default", size: "lg" }),
-                "mobile-sheet__action",
-              )}
-              href="/contact"
+            <SheetClose
+              nativeButton={false}
+              render={
+                <Link
+                  className={cn(
+                    buttonVariants({ variant: "default", size: "lg" }),
+                    "mobile-sheet__action",
+                  )}
+                  href="/contact"
+                  role="link"
+                />
+              }
             >
               Start a conversation
               <ArrowUpRightIcon aria-hidden="true" />
-            </Link>
+            </SheetClose>
           </SheetContent>
         </Sheet>
       </div>

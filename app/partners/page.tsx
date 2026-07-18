@@ -21,7 +21,7 @@ const commitments = [
 
 export default function PartnersPage() {
   return (
-    <main id="main-content" data-route="partners">
+    <main id="main-content" tabIndex={-1} data-route="partners">
       <PageHero
         eyebrow="Partners"
         title="Build the first cohort with us."
@@ -79,10 +79,10 @@ export default function PartnersPage() {
         <div className="site-shell">
           <SectionHeading index="04 / Recognition" title="Founding partners" body="Confirmed partners and supporters will appear here." />
           <div className="status-grid">
-            <FutureModule title="Funding partner" description="Recognition will follow a confirmed role and permission." status="Coming soon" />
-            <FutureModule title="Research partner" description="Methods and collaboration will be described only after confirmation." status="Coming soon" />
-            <FutureModule title="School network" description="Participating networks will be named with explicit permission." status="Coming soon" />
-            <FutureModule title="Advisory network" description="Advisors will appear only after roles and permission are confirmed." status="Forming" />
+            <FutureModule title="Funding partner" description="Recognition will follow a confirmed role and permission." statusKind="coming-soon" />
+            <FutureModule title="Research partner" description="Methods and collaboration will be described only after confirmation." statusKind="coming-soon" />
+            <FutureModule title="School network" description="Participating networks will be named with explicit permission." statusKind="coming-soon" />
+            <FutureModule title="Advisory network" description="Advisors will appear only after roles and permission are confirmed." statusKind="forming" />
           </div>
         </div>
       </section>

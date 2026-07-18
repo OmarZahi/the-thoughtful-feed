@@ -31,7 +31,7 @@ const delivery = [
 
 export default function CurriculumPage() {
   return (
-    <main id="main-content" data-route="curriculum">
+    <main id="main-content" tabIndex={-1} data-route="curriculum">
       <PageHero
         eyebrow="Curriculum"
         title="Practical learning for life online."
@@ -125,7 +125,7 @@ export default function CurriculumPage() {
             body="The framework is intentionally evolving through educator input, age-aware design, and future pilot feedback."
           />
           <div className="status-grid">
-            <FutureModule title="Detailed scope and sequence" description="A unit-level view will be published after the framework is sufficiently developed." status="Evolving framework" />
+            <FutureModule title="Detailed scope and sequence" description="A unit-level view will be published after the framework is sufficiently developed." statusKind="in-development" />
             <FutureModule title="Standards alignment" description="An alignment map will follow expert review and pilot refinement." />
             <FutureModule title="Educator materials" description="Facilitation notes, classroom slides, discussion prompts, and implementation guidance." />
             <FutureModule title="Family resources" description="Conversation guides intended to reinforce healthy digital habits at home." />

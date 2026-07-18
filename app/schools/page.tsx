@@ -27,7 +27,7 @@ const pathway = [
 
 export default function SchoolsPage() {
   return (
-    <main id="main-content" data-route="schools">
+    <main id="main-content" tabIndex={-1} data-route="schools">
       <PageHero
         eyebrow="Schools"
         title="A pilot built around your school."

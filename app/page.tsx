@@ -10,7 +10,7 @@ import { SectionHeading } from "@/components/section-heading";
 
 export default function HomePage() {
   return (
-    <main id="main-content">
+    <main id="main-content" tabIndex={-1}>
       <HomeHero />
       <SignalProcession />
 

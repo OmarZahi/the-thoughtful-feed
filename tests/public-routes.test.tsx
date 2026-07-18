@@ -7,8 +7,25 @@ import FaqPage from "../app/faq/page";
 import ImpactPage from "../app/impact/page";
 import PartnersPage from "../app/partners/page";
 import SchoolsPage from "../app/schools/page";
+import HomePage from "../app/page";
 
 describe("public routes", () => {
+  it.each([
+    HomePage,
+    CurriculumPage,
+    SchoolsPage,
+    PartnersPage,
+    ImpactPage,
+    AboutPage,
+    FaqPage,
+    ContactPage,
+  ])("makes the shared main target programmatically focusable", (Page) => {
+    const { container } = render(<Page />);
+
+    expect(container.querySelectorAll("#main-content")).toHaveLength(1);
+    expect(container.querySelector("main#main-content")).toHaveAttribute("tabindex", "-1");
+  });
+
   it.each([
     [CurriculumPage, "Practical learning for life online."],
     [SchoolsPage, "A pilot built around your school."],
@@ -69,7 +86,7 @@ describe("public routes", () => {
   it("makes curriculum development status explicit", () => {
     render(<CurriculumPage />);
     expect(screen.getByRole("heading", { name: "Curriculum development" })).toBeVisible();
-    expect(screen.getByText("Evolving framework")).toBeVisible();
+    expect(screen.getAllByText("In development").length).toBeGreaterThanOrEqual(1);
   });
 
   it("uses an accessible accordion for frequently asked questions", () => {
