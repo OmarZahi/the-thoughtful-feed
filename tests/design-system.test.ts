@@ -141,4 +141,22 @@ describe("civic grid design guard", () => {
       /\.audience-item--collaborator a\s*\{[\s\S]*?min-height: 2\.75rem;[\s\S]*?align-items: center;/,
     );
   });
+
+  it("uses one ambient signal motion and disables it for reduced motion", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toContain("@keyframes signal-breathe");
+    expect(css.match(/animation:\s*signal-breathe/g)).toHaveLength(1);
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css).toContain("animation: none !important");
+  });
+
+  it("keeps the implementation server-first and free of banned composition", () => {
+    const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
+
+    expect(applicationSource).not.toMatch(
+      /<canvas|@radix-ui|components\/ui\/card|scrollYProgress|useScroll|useTransform/i,
+    );
+    expect(source("app/page.tsx")).not.toMatch(/^\s*["']use client["']/m);
+  });
 });

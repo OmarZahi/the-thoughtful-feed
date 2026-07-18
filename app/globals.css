@@ -403,13 +403,11 @@
   aspect-ratio: 1;
   border: 1px solid currentColor;
   border-radius: 50%;
-  animation: signal-breathe 6s ease-in-out infinite;
 }
 
 .home-hero__orbit--inner {
   width: 72%;
-  animation-duration: 8s;
-  animation-direction: reverse;
+  animation: signal-breathe 6s ease-in-out infinite;
 }
 
 .home-hero__pause {
@@ -432,13 +430,9 @@
 }
 
 @keyframes signal-breathe {
-  0%,
-  100% {
-    transform: scale(0.96);
-  }
-
   50% {
-    transform: scale(1.04);
+    transform: scale(.92) rotate(4deg);
+    border-radius: 44% 56% 52% 48%;
   }
 }
 
@@ -1318,8 +1312,6 @@
     grid-template-columns: 1fr auto;
   }
 
-  .page-intro__grid,
-  .home-hero__grid,
   .section-heading,
   .lesson-layout,
   .split-layout,
@@ -1342,20 +1334,36 @@
     display: inline-flex;
   }
 
-  .page-intro__copy {
-    grid-column: 1 / span 5;
+  .page-intro__grid,
+  .home-hero__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
-  .page-intro__signal {
-    grid-column: 7 / -1;
-  }
-
+  .page-intro__copy,
   .home-hero__copy {
-    grid-column: 1 / span 5;
+    grid-column: 1 / span 7;
   }
 
+  .page-intro__signal,
   .home-hero__stage {
-    grid-column: 6 / -1;
+    grid-column: 8 / -1;
+  }
+
+  .page-intro h1,
+  .home-hero h1 {
+    font-size: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .page-intro__mark {
+    font-size: clamp(4rem, 10vw, 8rem);
+  }
+
+  .home-hero__pause {
+    font-size: clamp(7rem, 14vw, 11rem);
+  }
+
+  .section-heading__copy h2 {
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
   }
 
   .section-heading__index {
@@ -1542,32 +1550,8 @@
     font-size: 2.5rem;
   }
 
-  .curriculum-table,
-  .curriculum-table tbody,
-  .curriculum-table tr,
-  .curriculum-table th,
-  .curriculum-table td {
-    display: block;
-    width: 100%;
-  }
-
-  .curriculum-table thead {
-    display: none;
-  }
-
-  .curriculum-table tr {
-    border: 1px solid var(--foreground);
-    border-block-end: 0;
-  }
-
-  .curriculum-table tr:last-child {
-    border-block-end: 1px solid var(--foreground);
-  }
-
-  .curriculum-table th,
-  .curriculum-table td {
-    border: 0;
-    border-block-end: 1px solid var(--border);
+  .curriculum-table {
+    min-width: 44rem;
   }
 
   .signal-procession__inner {
@@ -1688,8 +1672,8 @@
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    transition-delay: 0ms !important;
   }
 }
