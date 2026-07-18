@@ -29,13 +29,28 @@ function contrast(foreground: string, background: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+function hexToken(css: string, token: string) {
+  const match = new RegExp(`--${token}:\\s*(#[a-f\\d]{6});`, "i").exec(css);
+
+  expect(match, `--${token}`).not.toBeNull();
+  return match?.[1] ?? "";
+}
+
 describe("civic grid design guard", () => {
   it("defines the approved Human Signal palette without legacy neural effects", () => {
     const css = source("app/globals.css");
     const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
+    const approvedPalette = {
+      paper: "#f4f0e6",
+      ink: "#171713",
+      "signal-yellow": "#ffd84b",
+      "signal-coral": "#ff695c",
+      "signal-violet": "#5146db",
+      "signal-mint": "#68dcb8",
+    };
 
-    for (const token of ["paper", "ink", "signal-yellow", "signal-coral", "signal-violet", "signal-mint"]) {
-      expect(css).toContain(`--${token}:`);
+    for (const [token, value] of Object.entries(approvedPalette)) {
+      expect(css).toContain(`--${token}: ${value};`);
     }
     expect(applicationSource).not.toMatch(/canvas|neural|@radix-ui|components\/ui\/card/i);
   });
@@ -58,12 +73,22 @@ describe("civic grid design guard", () => {
   });
 
   it("keeps every signal surface pairing above WCAG AA contrast", () => {
+    const css = source("app/globals.css");
+    const palette = {
+      ink: hexToken(css, "ink"),
+      paper: hexToken(css, "paper"),
+      yellow: hexToken(css, "signal-yellow"),
+      coral: hexToken(css, "signal-coral"),
+      mint: hexToken(css, "signal-mint"),
+      violet: hexToken(css, "signal-violet"),
+      white: hexToken(css, "primary-foreground"),
+    };
     const pairs = [
-      ["#171713", "#f4f0e6"],
-      ["#171713", "#ffd84b"],
-      ["#171713", "#ff695c"],
-      ["#171713", "#68dcb8"],
-      ["#ffffff", "#5146db"],
+      [palette.ink, palette.paper],
+      [palette.ink, palette.yellow],
+      [palette.ink, palette.coral],
+      [palette.ink, palette.mint],
+      [palette.white, palette.violet],
     ] as const;
 
     for (const [text, surface] of pairs) {
