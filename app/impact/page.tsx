@@ -16,7 +16,7 @@ const intendedOutcomes = [
 
 export default function ImpactPage() {
   return (
-    <main id="main-content">
+    <main data-route="impact" id="main-content">
       <PageHero
         eyebrow="Impact"
         title="Targets first. Evidence when it exists."
@@ -26,7 +26,7 @@ export default function ImpactPage() {
         mark="500"
       />
 
-      <section className="section-block">
+      <section className="section-block impact-targets" data-tone="violet">
         <div className="site-shell">
           <SectionHeading index="01 / First-year targets" title="A focused starting point." body="These are program targets only. They do not describe completed delivery or achieved outcomes." />
           <div className="metric-grid">
@@ -42,7 +42,7 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      <section className="section-block section-block--muted">
+      <section className="section-block impact-outcomes" data-tone="mint">
         <div className="site-shell">
           <SectionHeading index="02 / Intended outcomes" title="What we hope students become more able to do." body="These outcomes describe the direction of the curriculum, not measured results." />
           <ol className="rule-list">
@@ -57,7 +57,7 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="paper">
         <div className="site-shell">
           <SectionHeading index="03 / Evaluation plans" title="Research and evaluation" body="Learning questions, methods, privacy boundaries, and indicators will be published before results are claimed." />
           <div className="status-grid">
@@ -68,7 +68,7 @@ export default function ImpactPage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="ink">
         <div className="site-shell">
           <SectionHeading index="04 / Future evidence" title="Case studies" body="These modules remain explicitly incomplete until real implementation and evidence exist." />
           <div className="status-grid">

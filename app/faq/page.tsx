@@ -36,9 +36,11 @@ const categories = [
   },
 ] as const;
 
+const categoryTones = ["yellow", "mint", "coral"] as const;
+
 export default function FaqPage() {
   return (
-    <main id="main-content">
+    <main data-route="faq" id="main-content">
       <PageHero
         eyebrow="FAQ"
         title="Clear answers about an evolving program."
@@ -50,7 +52,12 @@ export default function FaqPage() {
       <section className="section-block">
         <div className="site-shell faq-wrap">
           {categories.map((category, categoryIndex) => (
-            <section className="faq-category" aria-labelledby={`faq-${categoryIndex}`} key={category.name}>
+            <section
+              className="faq-category"
+              data-tone={categoryTones[categoryIndex]}
+              aria-labelledby={`faq-${categoryIndex}`}
+              key={category.name}
+            >
               <h2 className="index-label" id={`faq-${categoryIndex}`}>
                 {String(categoryIndex + 1).padStart(2, "0")} / {category.name}
               </h2>

@@ -56,6 +56,16 @@ describe("public routes", () => {
     for (const tone of tones) expect(main?.querySelector(`[data-tone="${tone}"]`)).toBeInTheDocument();
   });
 
+  it.each([
+    [ImpactPage, "impact"],
+    [AboutPage, "about"],
+    [FaqPage, "faq"],
+    [ContactPage, "contact"],
+  ] as const)("identifies the Human Signal %s route", (Page, route) => {
+    const { container } = render(<Page />);
+    expect(container.querySelector(`main[data-route="${route}"]`)).toBeInTheDocument();
+  });
+
   it("makes curriculum development status explicit", () => {
     render(<CurriculumPage />);
     expect(screen.getByRole("heading", { name: "Curriculum development" })).toBeVisible();

@@ -34,9 +34,11 @@ const pathways = [
   },
 ] as const;
 
+const tones = ["yellow", "coral", "mint"] as const;
+
 export default function ContactPage() {
   return (
-    <main id="main-content">
+    <main data-route="contact" id="main-content">
       <PageHero
         eyebrow="Contact"
         title="Start a focused conversation."
@@ -48,7 +50,7 @@ export default function ContactPage() {
       <section className="section-block">
         <div className="site-shell contact-list">
           {pathways.map((pathway, index) => (
-            <article className="contact-item" id={pathway.id} key={pathway.id}>
+            <article className="contact-item" data-tone={tones[index]} id={pathway.id} key={pathway.id}>
               <span className="rule-index">{String(index + 1).padStart(2, "0")} / {pathway.audience}</span>
               <h2>{pathway.title}</h2>
               <p>{pathway.body}</p>

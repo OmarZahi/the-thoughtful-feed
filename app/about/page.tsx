@@ -13,9 +13,11 @@ const principles = [
   ["Grow with schools", "The framework improves through thoughtful partnership and honest feedback."],
 ] as const;
 
+const principleTones = ["yellow", "coral", "mint", "paper"] as const;
+
 export default function AboutPage() {
   return (
-    <main id="main-content">
+    <main data-route="about" id="main-content">
       <PageHero
         eyebrow="About"
         title="Why this work exists."
@@ -25,7 +27,7 @@ export default function AboutPage() {
         mark="Ⅱ"
       />
 
-      <section className="section-block">
+      <section className="section-block" data-tone="mint">
         <div className="site-shell split-layout">
           <SectionHeading index="01 / Origin" title="Founder’s note" />
           <blockquote className="quote-block">
@@ -34,12 +36,12 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section-block section-block--muted">
+      <section className="section-block">
         <div className="site-shell">
           <SectionHeading index="02 / Operating principles" title="How we intend to build." />
           <ol className="rule-list">
             {principles.map(([title, body], index) => (
-              <li key={title}>
+              <li className="about-principle" data-tone={principleTones[index]} key={title}>
                 <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
                 <strong>{title}</strong>
                 <p>{body}</p>
@@ -49,10 +51,10 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="paper">
         <div className="site-shell">
           <SectionHeading index="03 / People" title="Team and advisors" body="No team or advisor profiles are being claimed yet. Verified names, roles, and backgrounds will appear only when finalized and approved for publication." />
-          <div className="status-grid">
+          <div className="status-grid about-status-rows">
             <FutureModule title="Founder profile" description="A complete biography, role, and professional background will appear when finalized." status="Profile in preparation" />
             <FutureModule title="Curriculum development team" description="Future profiles for educators, learning designers, and youth well-being contributors." status="Forming" />
             <FutureModule title="Advisors" description="Confirmed advisors in education, media literacy, research, and responsible technology." status="Forming" />
