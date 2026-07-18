@@ -44,8 +44,8 @@
 }
 
 @theme inline {
-  --font-sans: "Instrument Sans", "Instrument Sans Fallback", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Instrument Sans", "Instrument Sans Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument-sans);
+  --font-heading: var(--font-instrument-sans);
   --font-mono: "SFMono-Regular", "Cascadia Mono", "Roboto Mono", ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);

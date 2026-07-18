@@ -14,12 +14,12 @@ describe("civic grid hero", () => {
     ).toBeVisible();
     expect(screen.getByText(/practical classroom lessons and workshops/i)).toBeVisible();
     const pathways = within(screen.getByRole("navigation", { name: "Choose your path" }));
-    expect(
-      pathways.getByRole("link", { name: "For schools" }),
-    ).toHaveAttribute("href", "/schools");
-    expect(
-      pathways.getByRole("link", { name: "For partners" }),
-    ).toHaveAttribute("href", "/partners");
+    const schoolsLink = pathways.getByRole("link", { name: "For schools" });
+    const partnersLink = pathways.getByRole("link", { name: "For partners" });
+
+    expect(schoolsLink).toHaveAttribute("href", "/schools");
+    expect(partnersLink).toHaveAttribute("href", "/partners");
+    expect(schoolsLink.className).toBe(partnersLink.className);
     expect(document.querySelector("canvas")).not.toBeInTheDocument();
     expect(document.querySelector(".neural-experience")).not.toBeInTheDocument();
   });

@@ -14,10 +14,7 @@ export function HomeHero() {
             <Link className={buttonVariants({ size: "lg" })} href="/schools">
               For schools
             </Link>
-            <Link
-              className={buttonVariants({ variant: "outline", size: "lg" })}
-              href="/partners"
-            >
+            <Link className={buttonVariants({ size: "lg" })} href="/partners">
               For partners
             </Link>
           </nav>

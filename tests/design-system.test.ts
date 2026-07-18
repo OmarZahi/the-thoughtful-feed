@@ -55,6 +55,13 @@ describe("civic grid design guard", () => {
     expect(applicationSource).not.toMatch(/canvas|neural|@radix-ui|components\/ui\/card/i);
   });
 
+  it("consumes the generated Instrument Sans font token", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toContain("--font-sans: var(--font-instrument-sans);");
+    expect(css).toContain("--font-heading: var(--font-instrument-sans);");
+  });
+
   it("uses Base UI and does not introduce Radix or Card composition", () => {
     const packageJson = source("package.json");
     const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
