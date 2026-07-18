@@ -102,4 +102,21 @@ describe("civic grid design guard", () => {
       expect(contrast(text, surface), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it("uses opaque ink for audience pathway body copy", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toMatch(/\.audience-item p\s*\{\s*color: var\(--ink\);/);
+  });
+
+  it("keeps every audience link as a centered 2.75rem target", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toMatch(
+      /\.audience-item a\s*\{[\s\S]*?min-height: 2\.75rem;[\s\S]*?align-items: center;/,
+    );
+    expect(css).toMatch(
+      /\.audience-item--collaborator a\s*\{[\s\S]*?min-height: 2\.75rem;[\s\S]*?align-items: center;/,
+    );
+  });
 });
