@@ -31,7 +31,7 @@ const delivery = [
 
 export default function CurriculumPage() {
   return (
-    <main id="main-content">
+    <main id="main-content" data-route="curriculum">
       <PageHero
         eyebrow="Curriculum"
         title="Practical learning for life online."
@@ -41,14 +41,14 @@ export default function CurriculumPage() {
         mark="04"
       />
 
-      <section className="section-block">
+      <section className="section-block" data-tone="violet">
         <div className="site-shell">
           <SectionHeading
             index="01 / Capabilities"
             title="Skills students can carry beyond the classroom."
             body="The framework connects habits, judgment, safety, and media literacy without reducing life online to a list of warnings."
           />
-          <ol className="rule-list">
+          <ol className="rule-list rule-list--light">
             {homeContent.capabilities.map((item, index) => (
               <li key={item.id}>
                 <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
@@ -60,7 +60,7 @@ export default function CurriculumPage() {
         </div>
       </section>
 
-      <section className="section-block section-block--muted">
+      <section className="section-block" data-tone="yellow">
         <div className="site-shell">
           <SectionHeading
             index="02 / Grade bands"
@@ -79,16 +79,16 @@ export default function CurriculumPage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="paper">
         <div className="site-shell split-layout">
           <SectionHeading
             index="03 / Delivery"
             title="Built for practice, not passive instruction."
             body="The blended model connects classroom learning, guided rehearsal, conversation, and reflection."
           />
-          <ol className="rule-list">
+          <ol className="pause-grid" aria-label="Curriculum delivery model">
             {delivery.map(([title, body], index) => (
-              <li key={title}>
+              <li className="pause-step" data-tone={["violet", "yellow", "mint", "coral"][index]} key={title}>
                 <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
                 <strong>{title}</strong>
                 <p>{body}</p>
@@ -98,7 +98,7 @@ export default function CurriculumPage() {
         </div>
       </section>
 
-      <section className="section-block section-block--ink">
+      <section className="section-block section-block--ink" data-tone="ink">
         <div className="site-shell split-layout">
           <SectionHeading
             index="04 / Sample lesson"
@@ -117,7 +117,7 @@ export default function CurriculumPage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="paper">
         <div className="site-shell">
           <SectionHeading
             index="05 / Status"

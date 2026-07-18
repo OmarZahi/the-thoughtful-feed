@@ -21,7 +21,7 @@ const commitments = [
 
 export default function PartnersPage() {
   return (
-    <main id="main-content">
+    <main id="main-content" data-route="partners">
       <PageHero
         eyebrow="Partners"
         title="Build the first cohort with us."
@@ -31,7 +31,7 @@ export default function PartnersPage() {
         mark="↗"
       />
 
-      <section className="section-block">
+      <section className="section-block" data-tone="coral">
         <div className="site-shell">
           <SectionHeading index="01 / Support types" title="Support can take more than one form." />
           <ol className="rule-list">
@@ -46,12 +46,12 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <section className="section-block section-block--muted">
+      <section className="section-block" data-tone="violet">
         <div className="site-shell">
           <SectionHeading index="02 / What support enables" title="Build. Deliver. Learn. Improve." body="Support connects the work that happens before a pilot with the learning that must happen after it." />
           <ol className="pause-grid" aria-label="What partner support enables">
             {["Curriculum development", "Pilot delivery", "Responsible evaluation", "Refinement"].map((item, index) => (
-              <li className="pause-step" key={item}>
+              <li className="pause-step" data-tone="violet" key={item}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <p>{item}</p>
               </li>
@@ -60,7 +60,7 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <section className="section-block section-block--ink">
+      <section className="section-block section-block--ink" data-tone="ink">
         <div className="site-shell">
           <SectionHeading index="03 / Trust commitments" title="Trust is earned through clear boundaries." />
           <ol className="rule-list rule-list--light">
@@ -75,7 +75,7 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="paper">
         <div className="site-shell">
           <SectionHeading index="04 / Recognition" title="Founding partners" body="Confirmed partners and supporters will appear here." />
           <div className="status-grid">
@@ -95,6 +95,7 @@ export default function PartnersPage() {
           primaryHref="/contact#partner"
           secondaryLabel="Review our targets"
           secondaryHref="/impact"
+          tone="coral"
         />
       </div>
     </main>

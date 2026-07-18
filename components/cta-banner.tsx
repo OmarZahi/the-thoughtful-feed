@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import type { SignalTone } from "@/content/types";
 import { cn } from "@/lib/utils";
 
 type CtaBannerProps = {
@@ -9,6 +10,7 @@ type CtaBannerProps = {
   primaryHref: string;
   secondaryLabel?: string;
   secondaryHref?: string;
+  tone?: SignalTone;
 };
 
 export function CtaBanner({
@@ -18,9 +20,10 @@ export function CtaBanner({
   primaryHref,
   secondaryLabel,
   secondaryHref,
+  tone = "yellow",
 }: CtaBannerProps) {
   return (
-    <section className="site-shell cta-banner">
+    <section className="site-shell cta-banner" data-tone={tone}>
       <div className="cta-banner__copy">
         <p className="eyebrow">Next step</p>
         <h2>{title}</h2>

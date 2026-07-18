@@ -512,6 +512,12 @@
   color: var(--accent);
 }
 
+.section-block[data-tone="yellow"] .section-heading__copy p,
+.section-block[data-tone="coral"] .section-heading__copy p,
+.section-block[data-tone="mint"] .section-heading__copy p {
+  color: var(--foreground);
+}
+
 .curriculum-table {
   width: 100%;
   border-collapse: collapse;
@@ -946,6 +952,11 @@
   line-height: 1.5;
 }
 
+.section-block[data-tone="ink"] .status-grid,
+.section-block[data-tone="ink"] .status-item {
+  border-color: var(--background);
+}
+
 .status-item > div {
   display: flex;
   align-items: center;
@@ -1033,6 +1044,15 @@
   gap: 1rem;
   border-block-end: 1px solid var(--foreground);
   padding-block: 4.5rem;
+}
+
+.cta-banner[data-tone] {
+  padding-inline: clamp(1rem, 4vw, 4.5rem);
+}
+
+.cta-banner[data-tone="violet"] .cta-banner__copy p,
+.cta-banner[data-tone="ink"] .cta-banner__copy p {
+  color: var(--accent);
 }
 
 .cta-banner__copy {

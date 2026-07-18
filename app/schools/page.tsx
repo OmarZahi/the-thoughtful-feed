@@ -27,7 +27,7 @@ const pathway = [
 
 export default function SchoolsPage() {
   return (
-    <main id="main-content">
+    <main id="main-content" data-route="schools">
       <PageHero
         eyebrow="Schools"
         title="A pilot built around your school."
@@ -37,7 +37,7 @@ export default function SchoolsPage() {
         mark="05"
       />
 
-      <section className="section-block">
+      <section className="section-block" data-tone="yellow">
         <div className="site-shell">
           <SectionHeading index="01 / Pilot fit" title="A focused learning partnership." body="The pilot is intended for schools ready to deliver practical learning and help the framework improve responsibly." />
           <ol className="rule-list">
@@ -52,7 +52,7 @@ export default function SchoolsPage() {
         </div>
       </section>
 
-      <section className="section-block section-block--muted">
+      <section className="section-block" data-tone="mint">
         <div className="site-shell split-layout">
           <SectionHeading index="02 / Responsibilities" title="What schools prepare." body="Clear ownership at the school level helps the program stay useful, safe, and workable." />
           <ol className="rule-list">
@@ -66,12 +66,12 @@ export default function SchoolsPage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="coral">
         <div className="site-shell">
           <SectionHeading index="03 / Delivery pathway" title="From first conversation to reflection." />
           <ol className="pause-grid" aria-label="School pilot pathway">
             {pathway.map(([title, body], index) => (
-              <li className="pause-step" key={title}>
+              <li className="pause-step" data-tone={["coral", "yellow", "mint", "coral"][index]} key={title}>
                 <span>{String(index + 1).padStart(2, "0")} / {title}</span>
                 <p>{body}</p>
               </li>
@@ -80,7 +80,7 @@ export default function SchoolsPage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block section-block--ink" data-tone="ink">
         <div className="site-shell">
           <SectionHeading index="04 / Future evidence" title="School stories" body="This space is reserved for real school voices once pilots begin." />
           <div className="status-grid">
@@ -99,6 +99,7 @@ export default function SchoolsPage() {
           primaryHref="/contact#school"
           secondaryLabel="Read the curriculum"
           secondaryHref="/curriculum"
+          tone="mint"
         />
       </div>
     </main>

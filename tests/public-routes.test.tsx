@@ -45,6 +45,17 @@ describe("public routes", () => {
     expect(container.querySelector(".page-intro__mark")).toHaveTextContent(mark);
   });
 
+  it.each([
+    [CurriculumPage, "curriculum", ["violet", "yellow", "ink"]],
+    [SchoolsPage, "schools", ["yellow", "mint", "coral"]],
+    [PartnersPage, "partners", ["coral", "violet", "ink"]],
+  ] as const)("applies Human Signal bands to %s", (Page, route, tones) => {
+    const { container } = render(<Page />);
+    const main = container.querySelector(`main[data-route="${route}"]`);
+    expect(main).toBeInTheDocument();
+    for (const tone of tones) expect(main?.querySelector(`[data-tone="${tone}"]`)).toBeInTheDocument();
+  });
+
   it("makes curriculum development status explicit", () => {
     render(<CurriculumPage />);
     expect(screen.getByRole("heading", { name: "Curriculum development" })).toBeVisible();
