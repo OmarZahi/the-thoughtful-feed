@@ -10,12 +10,17 @@ export function LessonScenario() {
 
   return (
     <div className="lesson-layout">
-      <article className="scenario-panel">
-        <div className="scenario-panel__meta">
-          <span>Sample lesson</span>
-          <span>Group chat / Right now</span>
+      <article className="lesson-stage" data-tone="mint">
+        <span className="lesson-stage__scribble" aria-hidden="true">
+          ?
+        </span>
+        <div className="lesson-phone">
+          <div className="lesson-phone__top" aria-hidden="true" />
+          <p className="scenario-panel__prompt">{homeContent.lesson.scenario}</p>
         </div>
-        <p className="scenario-panel__prompt">{homeContent.lesson.scenario}</p>
+        <span className="lesson-stage__arrow" aria-hidden="true">
+          ↗
+        </span>
       </article>
 
       <div className="lesson-control">

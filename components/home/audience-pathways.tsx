@@ -39,12 +39,21 @@ const futureFoundation = [
   { title: "Research and evaluation framework", status: "In development" },
 ] as const;
 
+const primaryPathways = pathways.slice(0, 2);
+const collaboratorPathway = pathways[2];
+
 export function AudiencePathways() {
   return (
     <div>
       <div className="audience-grid">
-        {pathways.map((pathway) => (
-          <article className="audience-item" data-audience={pathway.key} key={pathway.audience}>
+        {primaryPathways.map((pathway, index) => (
+          <article
+            className="audience-item"
+            data-audience={pathway.key}
+            data-audience-primary
+            data-tone={index === 0 ? "yellow" : "coral"}
+            key={pathway.audience}
+          >
             <span className="rule-index">{pathway.number} / {pathway.audience}</span>
             <h3>{pathway.title}</h3>
             <p>{pathway.body}</p>
@@ -54,6 +63,20 @@ export function AudiencePathways() {
           </article>
         ))}
       </div>
+      <article
+        className="audience-item audience-item--collaborator"
+        data-audience={collaboratorPathway.key}
+        data-tone="mint"
+      >
+        <span className="rule-index">
+          {collaboratorPathway.number} / {collaboratorPathway.audience}
+        </span>
+        <h3>{collaboratorPathway.title}</h3>
+        <p>{collaboratorPathway.body}</p>
+        <Link href={collaboratorPathway.href}>
+          {collaboratorPathway.action} <span aria-hidden="true">↗</span>
+        </Link>
+      </article>
       <div className="status-grid foundation-grid" aria-label="Program foundation status">
         {futureFoundation.map((item, index) => (
           <article className="status-item" key={item.title}>

@@ -7,6 +7,8 @@ describe("homepage learning sections", () => {
   it("uses a single-select radio group for the lesson decision", () => {
     render(<LessonScenario />);
 
+    expect(document.querySelector(".lesson-stage")).toHaveAttribute("data-tone", "mint");
+    expect(document.querySelector(".lesson-feedback")).toHaveAttribute("aria-live", "polite");
     expect(screen.getByRole("radiogroup", { name: "Choose a first move" })).toBeVisible();
 
     fireEvent.click(

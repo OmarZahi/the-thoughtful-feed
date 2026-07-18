@@ -9,7 +9,7 @@ export function CurriculumConstellation() {
   return (
     <div className="grade-explorer">
       <Tabs defaultValue={homeContent.gradeBands[0]}>
-        <TabsList aria-label="Curriculum grade band" activateOnFocus>
+        <TabsList className="grade-explorer__tabs" aria-label="Curriculum grade band" activateOnFocus>
           {homeContent.gradeBands.map((band) => (
             <TabsTrigger key={band} value={band}>
               Grades {band}
@@ -17,7 +17,7 @@ export function CurriculumConstellation() {
           ))}
         </TabsList>
         {homeContent.gradeBands.map((band) => (
-          <TabsContent key={band} value={band}>
+          <TabsContent className="grade-explorer__specimen" key={band} value={band}>
             <div className="table-scroll" tabIndex={0} aria-label={`Grades ${band} examples`}>
               <table className="curriculum-table">
                 <thead>

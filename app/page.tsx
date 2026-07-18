@@ -14,7 +14,7 @@ export default function HomePage() {
       <HomeHero />
       <SignalProcession />
 
-      <section className="section-block">
+      <section className="section-block" data-tone="paper">
         <div className="site-shell">
           <SectionHeading
             index="01 / Shared capabilities"
@@ -25,7 +25,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section-block section-block--muted">
+      <section className="section-block" data-tone="yellow">
         <div className="site-shell">
           <SectionHeading
             index="02 / Pause protocol"
@@ -36,7 +36,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section-block section-block--ink">
+      <section className="section-block" data-tone="ink">
         <div className="site-shell">
           <SectionHeading
             index="03 / Lesson moment"
@@ -47,7 +47,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="mint">
         <div className="site-shell">
           <SectionHeading
             index="04 / Grade bands"
@@ -58,7 +58,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section-block section-block--muted">
+      <section className="section-block" data-tone="violet">
         <div className="site-shell">
           <SectionHeading
             index="05 / First year"
@@ -69,7 +69,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section-block">
+      <section className="section-block" data-tone="paper">
         <div className="site-shell">
           <SectionHeading
             index="06 / Ways in"

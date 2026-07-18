@@ -26,6 +26,11 @@ describe("homepage goals and pathways", () => {
     expect(screen.getByText("Curriculum development council")).toBeVisible();
     expect(screen.getByText("Founder, team, and advisors")).toBeVisible();
     expect(document.querySelectorAll("[data-metric]")).toHaveLength(2);
+    expect(document.querySelector(".target-band")).toHaveAttribute("data-tone", "violet");
     expect(document.querySelectorAll("[data-audience]")).toHaveLength(3);
+    expect(document.querySelectorAll("[data-audience-primary]")).toHaveLength(2);
+    expect(document.querySelector("[data-audience='collaborator']")).not.toHaveAttribute(
+      "data-audience-primary",
+    );
   });
 });
