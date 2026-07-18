@@ -118,4 +118,18 @@ describe("public routes", () => {
     expect(screen.getByRole("heading", { name: "Research and evaluation" })).toBeVisible();
     expect(screen.getAllByText("In development").length).toBeGreaterThanOrEqual(2);
   });
+
+  it("exposes the Impact target label while preserving the visual mark", () => {
+    const { container } = render(<ImpactPage />);
+    const label = screen.getByText("500 students / First-year target");
+    const mark = container.querySelector(".page-intro__mark");
+    const orbit = container.querySelector(".page-intro__orbit");
+
+    expect(label).toBeVisible();
+    expect(label).not.toHaveAttribute("aria-hidden", "true");
+    expect(label.parentElement).not.toHaveAttribute("aria-hidden", "true");
+    expect(mark).toHaveTextContent("500");
+    expect(mark).toHaveAttribute("aria-hidden", "true");
+    expect(orbit).toHaveAttribute("aria-hidden", "true");
+  });
 });

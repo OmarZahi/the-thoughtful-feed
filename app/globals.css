@@ -303,6 +303,24 @@
   letter-spacing: -0.1em;
 }
 
+.page-intro__mark-label {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 1.5rem;
+  inset-inline: 1.5rem;
+  color: currentColor;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-intro__signal[data-tone="violet"] .page-intro__mark-label {
+  color: #ffffff;
+}
+
 .page-intro__orbit {
   position: absolute;
   width: 120%;

@@ -7,9 +7,10 @@ type PageHeroProps = {
   accent?: string;
   tone: SignalTone;
   mark: string;
+  markLabel?: string;
 };
 
-export function PageHero({ eyebrow, title, body, accent, tone, mark }: PageHeroProps) {
+export function PageHero({ eyebrow, title, body, accent, tone, mark, markLabel }: PageHeroProps) {
   return (
     <header className="page-intro" data-page-tone={tone}>
       <div className="site-shell page-intro__grid">
@@ -19,9 +20,10 @@ export function PageHero({ eyebrow, title, body, accent, tone, mark }: PageHeroP
           <p className="page-intro__description">{body}</p>
           {accent ? <p className="page-intro__status">{accent}</p> : null}
         </div>
-        <div className="page-intro__signal" data-tone={tone} aria-hidden="true">
-          <span className="page-intro__mark">{mark}</span>
-          <span className="page-intro__orbit" />
+        <div className="page-intro__signal" data-tone={tone} aria-hidden={markLabel ? undefined : true}>
+          <span className="page-intro__mark" aria-hidden={markLabel ? true : undefined}>{mark}</span>
+          <span className="page-intro__orbit" aria-hidden={markLabel ? true : undefined} />
+          {markLabel ? <span className="page-intro__mark-label">{markLabel}</span> : null}
         </div>
       </div>
     </header>

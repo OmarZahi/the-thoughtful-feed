@@ -24,6 +24,7 @@ export default function ImpactPage() {
         accent="No impact claims yet"
         tone="violet"
         mark="500"
+        markLabel="500 students / First-year target"
       />
 
       <section className="section-block impact-targets" data-tone="violet">
