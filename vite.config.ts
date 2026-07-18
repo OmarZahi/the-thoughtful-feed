@@ -47,6 +47,13 @@ export default defineConfig(async () => {
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,
+    environments: {
+      client: {
+        optimizeDeps: {
+          exclude: ["@base-ui/react", "@base-ui/utils"],
+        },
+      },
+    },
     plugins: [
       vinext(),
       sites(),

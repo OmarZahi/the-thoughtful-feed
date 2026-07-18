@@ -70,6 +70,14 @@ describe("civic grid design guard", () => {
     expect(`${packageJson}\n${applicationSource}`).not.toMatch(/@radix-ui|from ["']radix-ui["']|components\/ui\/card/i);
   });
 
+  it("excludes Base UI client references from Vite dependency optimization", () => {
+    const viteConfig = source("vite.config.ts");
+
+    expect(viteConfig).toMatch(/environments:\s*\{\s*client:\s*\{\s*optimizeDeps:/);
+    expect(viteConfig).toContain('"@base-ui/react"');
+    expect(viteConfig).toContain('"@base-ui/utils"');
+  });
+
   it("limits interaction motion and supplies a reduced-motion override", () => {
     const css = source("app/globals.css");
     const componentSource = sourceTree("components");
