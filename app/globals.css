@@ -747,6 +747,7 @@
 }
 
 .lesson-option {
+  --ring: var(--focus-ring-on-light);
   display: grid;
   grid-template-columns: auto 2rem 1fr;
   min-height: 4rem;

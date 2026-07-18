@@ -51,6 +51,10 @@ export default defineConfig(async () => {
       client: {
         optimizeDeps: {
           exclude: ["@base-ui/react", "@base-ui/utils"],
+          include: [
+            "use-sync-external-store/shim",
+            "use-sync-external-store/shim/with-selector",
+          ],
         },
       },
     },

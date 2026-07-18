@@ -78,6 +78,14 @@ describe("civic grid design guard", () => {
     expect(viteConfig).toContain('"@base-ui/utils"');
   });
 
+  it("prebundles the CommonJS external-store shims required by Base UI", () => {
+    const viteConfig = source("vite.config.ts");
+
+    expect(viteConfig).toMatch(
+      /optimizeDeps:\s*\{[\s\S]*?exclude:\s*\["@base-ui\/react", "@base-ui\/utils"\],[\s\S]*?include:\s*\[\s*"use-sync-external-store\/shim",\s*"use-sync-external-store\/shim\/with-selector",\s*\]/,
+    );
+  });
+
   it("limits interaction motion and supplies a reduced-motion override", () => {
     const css = source("app/globals.css");
     const componentSource = sourceTree("components");
@@ -122,6 +130,14 @@ describe("civic grid design guard", () => {
     );
     expect(css).toMatch(
       /\[data-tone="paper"\],\s*\[data-tone="yellow"\],\s*\[data-tone="coral"\],\s*\[data-tone="mint"\]\s*\{\s*--ring: var\(--focus-ring-on-light\);/,
+    );
+  });
+
+  it("resets the lesson option focus ring for its light surface", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toMatch(
+      /\.lesson-option\s*\{[\s\S]*?--ring: var\(--focus-ring-on-light\);[\s\S]*?background: var\(--background\);/,
     );
   });
 
