@@ -36,7 +36,7 @@ expect(styles).toContain("--spatial-haze-violet:");
 expect(styles).toContain("--spatial-haze-coral:");
 expect(styles).toContain("--spatial-haze-yellow:");
 expect(styles).toContain("--spatial-haze-mint:");
-expect(styles).toMatch(/\.spatial-field[^}]*radial-gradient/s);
+expect(styles).toMatch(/\.spatial-field::before[^}]*radial-gradient/s);
 expect(styles).not.toMatch(/linear-gradient|conic-gradient/);
 expect(styles).toContain("@keyframes orbit-drift");
 expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
