@@ -303,7 +303,10 @@ describe("public routes", () => {
       ["Are the first-year numbers verified impact?", /Evidence will be labeled as such when it exists/],
       ["How can a school get involved?", /start a conversation about grade bands/],
       ["How can funders or partners help?", /Support may include funding, research/],
-      ["Will there be educator and family resources?", /future facilitation materials/],
+      [
+        "Will there be educator and family resources?",
+        "Yes. The site is prepared for future facilitation materials, family conversation guides, standards alignment, and reports as real content becomes available.",
+      ],
     ] as const) {
       fireEvent.click(screen.getByRole("button", { name: question }));
       expect(screen.getByText(answer)).toBeVisible();
@@ -342,6 +345,11 @@ describe("public routes", () => {
     ]) {
       expect(screen.getByText(item)).toBeVisible();
     }
+    expect(
+      screen.getByText(
+        "Future forms will add structured school and partner fields while preserving privacy and avoiding student data.",
+      ),
+    ).toBeVisible();
   });
 
   it("removes every route dependency on the temporary compatibility hero", () => {

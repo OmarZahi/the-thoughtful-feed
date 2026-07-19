@@ -1,13 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import type { SignalTone, StatusKind } from "@/content/types";
+import { statusLabels } from "@/content/status-labels";
 
 type FutureStatusKind = Extract<StatusKind, "forming" | "coming-soon" | "in-development">;
-
-const statusLabels: Record<FutureStatusKind, string> = {
-  "in-development": "In development",
-  forming: "Forming",
-  "coming-soon": "Coming soon",
-};
 
 type FutureModuleProps = {
   title: string;

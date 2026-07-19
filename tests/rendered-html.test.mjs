@@ -134,6 +134,11 @@ test("server-renders the school cohort cluster", async () => {
   ]) {
     assert.ok(html.includes(copy), `expected schools to include: ${copy}`);
   }
+
+  const field = /<figure(?=[^>]*data-spatial-scene="schools")[^>]*>([\s\S]*?)<\/figure>/.exec(html);
+  assert.ok(field, "expected rendered Schools orbit field");
+  assert.equal((field[1].match(/data-status-kind="target"/g) ?? []).length, 5);
+  assert.equal((field[1].match(/>First-year target<\/span>/g) ?? []).length, 5);
 });
 
 test("server-renders the partner support network", async () => {
@@ -245,7 +250,7 @@ test("server-renders every FAQ signal layer in normal document structure", async
     "Evidence will be labeled as such when it exists.",
     "School and district leaders can start a conversation",
     "Support may include funding, research, implementation connections",
-    "The site is prepared for future facilitation materials",
+    "Yes. The site is prepared for future facilitation materials, family conversation guides, standards alignment, and reports as real content becomes available.",
   ]) {
     assert.ok(html.includes(copy), `expected FAQ to include: ${copy}`);
   }
@@ -270,6 +275,7 @@ test("server-renders three Contact audience portals and their preparation guidan
     "Your role and organization",
     "The pathway that interests you",
     "What a useful next conversation would cover",
+    "Future forms will add structured school and partner fields while preserving privacy and avoiding student data.",
   ]) {
     assert.ok(html.includes(copy), `expected Contact to include: ${copy}`);
   }

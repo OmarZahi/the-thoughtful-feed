@@ -6,7 +6,7 @@ export function OrbitField({ scene, className }: { scene: SpatialScene; classNam
   const captionId = `${scene.key}-field-caption`;
 
   return (
-    <figure className={cn("orbit-field", className)} data-spatial-scene={scene.key} aria-labelledby={captionId}>
+    <figure className={cn("orbit-field", "spatial-field", className)} data-spatial-scene={scene.key} aria-labelledby={captionId}>
       <figcaption className="sr-only" id={captionId}>{scene.label}</figcaption>
       <div className="orbit-field__rings" aria-hidden="true">
         <i className="orbit-field__ring" />

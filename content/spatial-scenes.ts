@@ -1,4 +1,14 @@
 import type { SpatialScene, SpatialSceneKey } from "@/content/types";
+import { homeContent } from "@/content/home";
+
+const pilotSchoolTarget = homeContent.targets.find((target) => target.label === "pilot schools")!;
+const schoolNodePlacements = [
+  { tone: "yellow", x: 22, y: 22 },
+  { tone: "coral", x: 78, y: 28 },
+  { tone: "mint", x: 82, y: 70 },
+  { tone: "violet", x: 50, y: 82 },
+  { tone: "yellow", x: 18, y: 64 },
+] as const;
 
 export const spatialScenes = {
   attention: {
@@ -26,12 +36,13 @@ export const spatialScenes = {
     key: "schools",
     label: "Schools field",
     centerMark: "III",
-    nodes: [
-      { id: "fit", index: "01", label: "Fit", tone: "yellow", x: 23, y: 24 },
-      { id: "prepare", index: "02", label: "Prepare", tone: "coral", x: 79, y: 34 },
-      { id: "learn", index: "03", label: "Learn", tone: "mint", x: 68, y: 78 },
-      { id: "reflect", index: "04", label: "Reflect", tone: "violet", x: 18, y: 67 },
-    ],
+    nodes: Array.from({ length: pilotSchoolTarget.value }, (_, index) => ({
+      id: `school-${index + 1}`,
+      index: String(index + 1).padStart(2, "0"),
+      label: `School ${index + 1}`,
+      statusKind: "target" as const,
+      ...schoolNodePlacements[index],
+    })),
   },
   partners: {
     key: "partners",

@@ -104,6 +104,7 @@
 [data-tone="ink"] { background: var(--ink); color: #ffffff; }
 
 .spatial-field {
+  --field-color: var(--spatial-haze-violet);
   isolation: isolate;
   position: relative;
 }

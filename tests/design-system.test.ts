@@ -360,6 +360,9 @@ describe("civic grid design guard", () => {
     const tsx = tsxFiles.map(source).join("\n");
 
     expect(css).toMatch(/\.spatial-field::before[^}]*radial-gradient/s);
+    expect(css).toMatch(
+      /\.spatial-field\s*\{[^}]*--field-color:\s*var\(--spatial-haze-(?:violet|coral|yellow|mint)\)/s,
+    );
     expect(css).not.toMatch(/linear-gradient|conic-gradient/i);
     for (const path of cssFiles) {
       for (const selector of cssSelectorsContaining(source(path), /radial-gradient/i)) {

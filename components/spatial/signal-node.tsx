@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { statusLabels } from "@/content/status-labels";
 import type { SpatialNode } from "@/content/types";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ export function SignalNode({ node }: { node: SpatialNode }) {
     >
       <span className="signal-node__index">{node.index}</span>
       <span className="signal-node__label">{node.label}</span>
+      {node.statusKind ? <span className="signal-node__status sr-only">{statusLabels[node.statusKind]}</span> : null}
     </li>
   );
 }

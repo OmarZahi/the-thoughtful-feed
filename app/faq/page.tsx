@@ -32,7 +32,7 @@ const categories = [
     items: [
       ["How can a school get involved?", "School and district leaders can start a conversation about grade bands, priorities, delivery, and readiness for a founding pilot."],
       ["How can funders or partners help?", "Support may include funding, research, implementation connections, curriculum expertise, or strategic collaboration."],
-      ["Will there be educator and family resources?", "The site is prepared for future facilitation materials, family conversation guides, standards alignment, and reports as real content becomes available."],
+      ["Will there be educator and family resources?", "Yes. The site is prepared for future facilitation materials, family conversation guides, standards alignment, and reports as real content becomes available."],
     ],
   },
 ] as const;

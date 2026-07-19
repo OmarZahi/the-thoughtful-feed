@@ -67,6 +67,7 @@ export default function ContactPage() {
             <div>
               <p className="index-label">Before you write</p>
               <h2 className="utility-heading">A little context helps.</h2>
+              <p>Future forms will add structured school and partner fields while preserving privacy and avoiding student data.</p>
             </div>
             <ul className="rule-list">
               <li><span className="rule-index">01</span><strong>Your role and organization</strong></li>
