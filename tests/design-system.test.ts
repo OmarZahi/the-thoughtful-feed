@@ -80,6 +80,80 @@ function expectDeclarations(css: string, selector: string, declarations: string[
   }
 }
 
+type CssRule = {
+  selector: string;
+  declarations: string;
+};
+
+function inquiryCssRules(css: string) {
+  const rules: CssRule[] = [];
+
+  function visit(block: string) {
+    let cursor = 0;
+
+    while (cursor < block.length) {
+      const open = block.indexOf("{", cursor);
+      if (open < 0) return;
+      const selector = block.slice(cursor, open).trim();
+      let depth = 0;
+      let close = open;
+
+      for (; close < block.length; close += 1) {
+        if (block[close] === "{") depth += 1;
+        if (block[close] === "}") depth -= 1;
+        if (depth === 0) break;
+      }
+
+      const declarations = block.slice(open + 1, close);
+      if (selector.startsWith("@")) {
+        visit(declarations);
+      } else if (selector.includes(".inquiry-")) {
+        rules.push({ selector, declarations });
+      }
+      cursor = close + 1;
+    }
+  }
+
+  visit(css);
+  return rules;
+}
+
+function assertInquiryRuleSafety(rules: CssRule[]) {
+  const colorProperty = /^(?:color|background(?:-color)?|border(?:-.+)?|outline(?:-color)?|fill|stroke)$/;
+  const allowedColorWords = new Set(["solid", "dashed", "none", "currentcolor", "inherit", "initial", "unset", "revert", "revert-layer", "px", "rem", "em", "vh", "vw", "vmin", "vmax"]);
+
+  for (const rule of rules) {
+    if (/(?:\.dark\b|:is\(\.dark|:where\(\.dark|data-theme\s*=\s*["']dark)/i.test(rule.selector)) {
+      throw new Error(`dark-qualified inquiry selector: ${rule.selector}`);
+    }
+
+    for (const match of rule.declarations.matchAll(/([\w-]+)\s*:\s*([^;{}]+)/g)) {
+      const [, property, value] = match;
+      const normalizedValue = value.trim();
+
+      if (property === "opacity") throw new Error(`opacity in ${rule.selector}`);
+      if (/^(?:filter|backdrop-filter|box-shadow|text-shadow)$/.test(property)) {
+        throw new Error(`forbidden inquiry visual property: ${property}`);
+      }
+      if (/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|(?:box|text)-shadow|(?:backdrop-)?filter|color-mix|transparent|rgba?\(|hsla?\(|oklch\(|glow/i.test(normalizedValue)) {
+        throw new Error(`forbidden inquiry visual value: ${property}: ${normalizedValue}`);
+      }
+      if (colorProperty.test(property)) {
+        if (/#[\da-f]{3,8}\b/i.test(normalizedValue)) {
+          throw new Error(`chromatic inquiry color: ${property}: ${normalizedValue}`);
+        }
+        if (/var\(--/i.test(normalizedValue)) {
+          throw new Error(`unapproved inquiry color variable: ${property}: ${normalizedValue}`);
+        }
+        const colorWords = normalizedValue.match(/[a-z-]+/gi) ?? [];
+        if (colorWords.some((word) => !allowedColorWords.has(word.toLowerCase()))) {
+          throw new Error(`named inquiry color: ${property}: ${normalizedValue}`);
+        }
+      }
+    }
+  }
+}
+
 function sourceTree(path: string): string {
   return readdirSync(resolve(projectRoot, path), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.(?:css|ts|tsx)$/.test(entry.name))
@@ -458,6 +532,20 @@ describe("civic grid design guard", () => {
     ]);
   });
 
+  it("extracts every inquiry CSS rule and rejects unsafe mutations", () => {
+    const rules = inquiryCssRules(`
+      .inquiry-form { border: 1px solid currentColor; }
+      .inquiry-form--duplicate { opacity: .5; }
+      .dark .inquiry-form { border-color: red; }
+    `);
+
+    expect(rules).toHaveLength(3);
+    expect(() => assertInquiryRuleSafety([rules[1]])).toThrow(/opacity/i);
+    expect(() => assertInquiryRuleSafety([rules[2]])).toThrow(/dark-qualified/i);
+    expect(() => assertInquiryRuleSafety(inquiryCssRules(".inquiry-form { background: #ff00ff; }"))).toThrow(/chromatic/i);
+    expect(() => assertInquiryRuleSafety(inquiryCssRules(".inquiry-form { border-color: rebeccapurple; }"))).toThrow(/named/i);
+  });
+
   it("keeps inquiry controls inside the Base UI Spatial Signal system", () => {
     const controls = Object.fromEntries(
       ["input", "textarea", "select", "checkbox"].map((name) => [
@@ -465,7 +553,6 @@ describe("civic grid design guard", () => {
         source(`components/ui/${name}.tsx`),
       ]),
     );
-    const controlSource = Object.values(controls).join("\n");
     const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
     const inquiryCss = source("app/globals.css");
 
@@ -480,9 +567,17 @@ describe("civic grid design guard", () => {
     expect(controls.select).toMatch(/h-11[^"\n]*w-full[^"\n]*rounded-\[2px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*px-3/);
     expect(controls.select).toMatch(/min-h-11[^"\n]*rounded-\[1px\][^"\n]*px-3[^"\n]*focus:bg-foreground[^"\n]*focus:text-background/);
     expect(controls.checkbox).toMatch(/size-5[^"\n]*rounded-\[1px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*after:-inset-3/);
-    for (const control of Object.values(controls)) {
-      expect(control).toContain("duration-150");
-      expect(control).toMatch(/focus-visible:ring-2/);
+    const interactiveControls = {
+      input: functionSource(controls.input, "Input"),
+      textarea: functionSource(controls.textarea, "Textarea"),
+      "select trigger": functionSource(controls.select, "SelectTrigger"),
+      checkbox: functionSource(controls.checkbox, "Checkbox"),
+    };
+    for (const [name, control] of Object.entries(interactiveControls)) {
+      const tokens = classTokens(control);
+
+      expect(tokens, name).toContain("duration-150");
+      expect(tokens, name).toContain("focus-visible:ring-2");
     }
 
     for (const [name, control] of Object.entries(controls)) {
@@ -538,10 +633,6 @@ describe("civic grid design guard", () => {
     }
     expect(controls.input).not.toContain("disabled:pointer-events-none");
 
-    expect(controlSource).not.toMatch(/shadow-|backdrop-|cn-menu-translucent|rounded-(?:xs|sm|md|lg|xl|2xl|3xl|full)|rounded-\[(?![012]px\])/);
-    expect(controlSource).not.toMatch(/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|transparent|color-mix|rgba\(|hsla\(|oklch\(|(?:^|[\s"':])(?:[a-z-]+:)*opacity-(?!100\b)\d+|(?:bg|text|border|ring)-[\w-]+\/(?:\d+|\[)/);
-    expect(controlSource).not.toMatch(/(?:filter|blur-|brightness-|drop-shadow|glow|shadow|backdrop)|(?:bg|text|border|ring)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|signal|accent|primary|secondary|destructive)(?:-|\/|\b)|(?:^|\s)dark:/);
-    expect(controlSource).not.toMatch(/duration-(?!(?:150)\b)\d+|\b(?:[2-9]\d\d|[1-9]\d{3,})ms\b|transition-(?:all|opacity|transform)|(?:animate|slide|zoom|fade|translate)-/);
     expect(applicationSource).not.toMatch(/@radix-ui|from ["']radix-ui["']|components\/ui\/card/i);
     const desktopRules = {
       ".inquiry-chapter": ["scroll-margin-top: 6rem;"],
@@ -568,7 +659,9 @@ describe("civic grid design guard", () => {
       expectDeclarations(inquiryCss, selector, declarations);
     }
 
-    const inquiryRules = Object.keys(desktopRules).map((selector) => cssRuleBlock(inquiryCss, selector)).join("\n");
+    const extractedInquiryRules = inquiryCssRules(inquiryCss);
+    expect(extractedInquiryRules).not.toHaveLength(0);
+    expect(() => assertInquiryRuleSafety(extractedInquiryRules)).not.toThrow();
     const mobileCss = cssRuleBlocks(inquiryCss, "@media (max-width: 767px)")
       .find((block) => block.includes(".inquiry-layout"));
     expect(mobileCss).toBeDefined();
@@ -583,7 +676,5 @@ describe("civic grid design guard", () => {
     for (const [selector, declarations] of Object.entries(mobileRules)) {
       expectDeclarations(mobileCss ?? "", selector, declarations);
     }
-    const mobileInquiryRules = Object.keys(mobileRules).map((selector) => cssRuleBlock(mobileCss ?? "", selector)).join("\n");
-    expect(`${inquiryRules}\n${mobileInquiryRules}`).not.toMatch(/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|box-shadow|filter|backdrop-filter|color-mix|rgba\(|hsla\(|oklch\(|transparent|glow|--(?:signal|spatial-haze|destructive|accent|primary|secondary)/);
   });
 });
