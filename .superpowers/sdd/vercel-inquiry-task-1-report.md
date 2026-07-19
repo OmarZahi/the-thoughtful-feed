@@ -58,7 +58,7 @@ warning.
 npm test
 ```
 
-Result: PASSED. The native build completed, all nine approved public routes
+Result: PASSED. The native build completed, all eight approved public routes
 were statically generated, and the `next start` rendered-route harness passed
 all 16 tests (`pass 16`, `fail 0`).
 
@@ -97,7 +97,8 @@ Deleted:
 ## Self-review
 
 - Confirmed production scripts and package metadata contain no `vinext`,
-  `wrangler`, or `@cloudflare/vite-plugin` references.
+  `wrangler`, or `@cloudflare/vite-plugin` references, and that both root
+  package metadata records use `the-thoughtful-feed`.
 - Confirmed the production database module has no Cloudflare D1 imports and
   initializes Neon lazily, preserving build-time safety without a database URL.
 - Confirmed `next.config.ts` sets `turbopack.root` to `process.cwd()`, which
@@ -110,3 +111,30 @@ Deleted:
 - `npm install` reports 10 dependency-audit findings (1 low, 7 moderate, 2
   high). No dependency upgrades beyond the task's pinned installation commands
   were made because remediation is outside this runtime-migration scope.
+
+## Fix Review
+
+Files corrected: `README.md`, `package-lock.json`, and this report.
+
+The runtime documentation now describes Resend inquiry email support as
+planned/configurable and explicitly conditional on a verified sender and the
+required delivery configuration. The lockfile was regenerated with npm so its
+top-level `name` and root package entry both match `package.json`:
+`the-thoughtful-feed`.
+
+Commands run:
+
+```text
+npm install --package-lock-only
+npm run test:unit -- tests/runtime-platform.test.ts tests/design-system.test.ts
+git diff --check
+```
+
+Outputs: npm regenerated the lockfile without changing dependency selections;
+the focused guard completed with 2 test files and 27 tests passed; `git diff
+--check` completed with no whitespace errors.
+
+Self-review: confirmed the README no longer represents inquiry email delivery
+as active before verified configuration, confirmed no
+`site-creator-vinext-starter` root lockfile metadata remains, and confirmed the
+amended report accurately states eight approved public routes.

@@ -1,8 +1,10 @@
 # The Thoughtful Feed
 
 The Thoughtful Feed is a native Next.js application, deployed on Vercel. It
-uses Drizzle with Neon Postgres for application data and Resend for inquiry
-email delivery.
+uses Drizzle with Neon Postgres for application data and has planned,
+configurable support for inquiry email delivery through Resend. Inquiry email
+is delivered only when a verified Resend sender and the required delivery
+configuration are supplied.
 
 ## Prerequisites
 
@@ -29,7 +31,8 @@ SITE_URL=
 ```
 
 `DATABASE_URL` is read lazily, so static pages can build without a database
-connection. Set the inquiry mail variables before enabling inquiry delivery.
+connection. Inquiry email delivery remains disabled until the inquiry mail
+variables and a verified Resend sender are configured.
 
 ## Commands
 
