@@ -78,3 +78,37 @@ for (const [pathname, heading] of publicRoutes) {
     );
   });
 }
+
+test("server-renders the curriculum capability constellation", async () => {
+  const response = await render("/curriculum");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /data-spatial-chapter="capability-constellation"/);
+  assert.match(html, /data-spatial-scene="curriculum"/);
+  for (const copy of [
+    "Skills students can carry beyond the classroom.",
+    "Grades 4–5 · Foundations",
+    "Grades 6–8 · Navigation",
+    "Grades 9–12 · Agency",
+  ]) {
+    assert.ok(html.includes(copy), `expected curriculum to include: ${copy}`);
+  }
+});
+
+test("server-renders the school cohort cluster", async () => {
+  const response = await render("/schools");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /data-spatial-chapter="cohort-cluster"/);
+  assert.match(html, /data-spatial-scene="schools"/);
+  for (const copy of [
+    "First-year target · 5 pilot schools",
+    "Identify the participating grade bands and school point person.",
+    "Coordinate educators, delivery conditions, and family communication.",
+    "Make room for responsible reflection after lessons and workshops.",
+  ]) {
+    assert.ok(html.includes(copy), `expected schools to include: ${copy}`);
+  }
+});

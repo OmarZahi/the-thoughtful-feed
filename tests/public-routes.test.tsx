@@ -125,6 +125,47 @@ describe("public routes", () => {
     expect(screen.getAllByText("In development").length).toBeGreaterThanOrEqual(1);
   });
 
+  it("renders curriculum as a capability constellation without losing its grade bands", () => {
+    const { container } = render(<CurriculumPage />);
+    const chapter = container.querySelector('[data-spatial-chapter="capability-constellation"]');
+
+    expect(chapter).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "Curriculum field" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Skills students can carry beyond the classroom." })).toBeVisible();
+    for (const band of [
+      "Grades 4–5 · Foundations",
+      "Grades 6–8 · Navigation",
+      "Grades 9–12 · Agency",
+    ]) {
+      expect(screen.getByText(band)).toBeVisible();
+    }
+
+    const source = readFileSync(resolve(process.cwd(), "app/curriculum/page.tsx"), "utf8");
+    expect(source).toContain("<SpatialHero");
+    expect(source).not.toContain("<PageHero");
+  });
+
+  it("renders schools as a cohort cluster with an explicit target and every responsibility", () => {
+    const { container } = render(<SchoolsPage />);
+    const chapter = container.querySelector('[data-spatial-chapter="cohort-cluster"]');
+
+    expect(chapter).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "Schools field" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "What schools prepare." })).toBeVisible();
+    expect(screen.getByText("First-year target · 5 pilot schools")).toBeVisible();
+    for (const responsibility of [
+      "Identify the participating grade bands and school point person.",
+      "Coordinate educators, delivery conditions, and family communication.",
+      "Make room for responsible reflection after lessons and workshops.",
+    ]) {
+      expect(screen.getByText(responsibility)).toBeVisible();
+    }
+
+    const source = readFileSync(resolve(process.cwd(), "app/schools/page.tsx"), "utf8");
+    expect(source).toContain("<SpatialHero");
+    expect(source).not.toContain("<PageHero");
+  });
+
   it("uses an accessible accordion for frequently asked questions", () => {
     render(<FaqPage />);
     const trigger = screen.getByRole("button", { name: "Who is the curriculum for?" });

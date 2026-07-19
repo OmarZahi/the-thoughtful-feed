@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { CtaBanner } from "@/components/cta-banner";
 import { FutureModule } from "@/components/future-module";
-import { PageHero } from "@/components/page-hero";
 import { SectionHeading } from "@/components/section-heading";
+import { SpatialHero } from "@/components/spatial/spatial-hero";
 import { homeContent } from "@/content/home";
+import { spatialScenes } from "@/content/spatial-scenes";
 
 export const metadata: Metadata = { title: "Curriculum · The Thoughtful Feed" };
 
@@ -29,38 +30,44 @@ const delivery = [
   ["Reflection", "Give students space to connect learning with their own choices."],
 ] as const;
 
+const capabilityTones = ["yellow", "coral", "mint", "violet"] as const;
+
 export default function CurriculumPage() {
   return (
-    <main id="main-content" tabIndex={-1} data-route="curriculum">
-      <PageHero
+    <main id="main-content" tabIndex={-1} data-route="curriculum" data-spatial-chapter="capability-constellation">
+      <SpatialHero
         eyebrow="Curriculum"
         title="Practical learning for life online."
         body="Classroom lessons and facilitated workshops help students understand what shapes their choices and practice what to do next."
-        accent="Grades 4–12 · In development"
-        tone="violet"
-        mark="04"
+        status="Grades 4–12 · In development"
+        scene={spatialScenes.curriculum}
       />
 
-      <section className="section-block" data-tone="violet">
+      <section className="section-block capability-chapter" data-tone="violet">
         <div className="site-shell">
           <SectionHeading
             index="01 / Capabilities"
             title="Skills students can carry beyond the classroom."
             body="The framework connects habits, judgment, safety, and media literacy without reducing life online to a list of warnings."
           />
-          <ol className="rule-list rule-list--light">
-            {homeContent.capabilities.map((item, index) => (
-              <li key={item.id}>
-                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
-                <strong>{item.title}</strong>
-                <p>{item.summary}</p>
-              </li>
-            ))}
-          </ol>
+          <figure className="capability-constellation" aria-labelledby="capability-constellation-caption">
+            <figcaption id="capability-constellation-caption" className="capability-constellation__center">
+              Shared capability framework
+            </figcaption>
+            <ol className="capability-constellation__nodes">
+              {homeContent.capabilities.map((item, index) => (
+                <li data-tone={capabilityTones[index]} key={item.id}>
+                  <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                  <strong>{item.title}</strong>
+                  <p>{item.summary}</p>
+                </li>
+              ))}
+            </ol>
+          </figure>
         </div>
       </section>
 
-      <section className="section-block" data-tone="yellow">
+      <section className="section-block grade-band-chapter" data-tone="yellow">
         <div className="site-shell">
           <SectionHeading
             index="02 / Grade bands"
@@ -79,14 +86,14 @@ export default function CurriculumPage() {
         </div>
       </section>
 
-      <section className="section-block" data-tone="paper">
+      <section className="section-block delivery-orbit" data-tone="paper">
         <div className="site-shell split-layout">
           <SectionHeading
             index="03 / Delivery"
             title="Built for practice, not passive instruction."
             body="The blended model connects classroom learning, guided rehearsal, conversation, and reflection."
           />
-          <ol className="pause-grid" aria-label="Curriculum delivery model">
+          <ol className="pause-grid delivery-orbit__path" aria-label="Curriculum delivery model">
             {delivery.map(([title, body], index) => (
               <li className="pause-step" data-tone={["violet", "yellow", "mint", "coral"][index]} key={title}>
                 <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>

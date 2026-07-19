@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { CtaBanner } from "@/components/cta-banner";
 import { FutureModule } from "@/components/future-module";
-import { PageHero } from "@/components/page-hero";
 import { SectionHeading } from "@/components/section-heading";
+import { SpatialHero } from "@/components/spatial/spatial-hero";
+import { spatialScenes } from "@/content/spatial-scenes";
 
 export const metadata: Metadata = { title: "For schools · The Thoughtful Feed" };
 
@@ -27,49 +28,48 @@ const pathway = [
 
 export default function SchoolsPage() {
   return (
-    <main id="main-content" tabIndex={-1} data-route="schools">
-      <PageHero
+    <main id="main-content" tabIndex={-1} data-route="schools" data-spatial-chapter="cohort-cluster">
+      <SpatialHero
         eyebrow="Schools"
         title="A pilot built around your school."
         body="The founding pilot is designed to fit school context while helping students strengthen digital habits, judgment, safety, and media literacy."
-        accent="First-year target · 5 pilot schools"
-        tone="yellow"
-        mark="05"
+        status="First-year target · 5 pilot schools"
+        scene={spatialScenes.schools}
       />
 
-      <section className="section-block" data-tone="yellow">
-        <div className="site-shell">
-          <SectionHeading index="01 / Pilot fit" title="A focused learning partnership." body="The pilot is intended for schools ready to deliver practical learning and help the framework improve responsibly." />
-          <ol className="rule-list">
-            {pilotFit.map(([title, body], index) => (
-              <li key={title}>
-                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
-                <strong>{title}</strong>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ol>
+      <section className="section-block cohort-chapter" data-tone="yellow">
+        <div className="site-shell cohort-cluster">
+          <div className="cohort-cluster__outer">
+            <SectionHeading index="01 / Pilot fit" title="A focused learning partnership." body="The pilot is intended for schools ready to deliver practical learning and help the framework improve responsibly." />
+            <ol className="cohort-cluster__fit" aria-label="School pilot fit">
+              {pilotFit.map(([title, body], index) => (
+                <li key={title}>
+                  <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                  <strong>{title}</strong>
+                  <p>{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="cohort-cluster__inner" data-tone="mint">
+            <SectionHeading index="02 / Responsibilities" title="What schools prepare." body="Clear ownership at the school level helps the program stay useful, safe, and workable." />
+            <ol className="cohort-cluster__responsibilities">
+              {responsibilities.map((item, index) => (
+                <li key={item}>
+                  <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                  <strong>{item}</strong>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
-      <section className="section-block" data-tone="mint">
-        <div className="site-shell split-layout">
-          <SectionHeading index="02 / Responsibilities" title="What schools prepare." body="Clear ownership at the school level helps the program stay useful, safe, and workable." />
-          <ol className="rule-list">
-            {responsibilities.map((item, index) => (
-              <li key={item}>
-                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
-                <strong>{item}</strong>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="section-block" data-tone="coral">
+      <section className="section-block school-pathway" data-tone="coral">
         <div className="site-shell">
           <SectionHeading index="03 / Delivery pathway" title="From first conversation to reflection." />
-          <ol className="pause-grid" aria-label="School pilot pathway">
+          <ol className="pause-grid school-pathway__route" aria-label="School pilot pathway">
             {pathway.map(([title, body], index) => (
               <li className="pause-step" data-tone={["coral", "yellow", "mint", "coral"][index]} key={title}>
                 <span>{String(index + 1).padStart(2, "0")} / {title}</span>

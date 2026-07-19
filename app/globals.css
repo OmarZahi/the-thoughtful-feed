@@ -788,6 +788,233 @@
   font-size: 0.78rem;
 }
 
+.capability-constellation {
+  position: relative;
+  min-height: 38rem;
+  margin: 0;
+  isolation: isolate;
+}
+
+.capability-constellation::before,
+.capability-constellation::after {
+  position: absolute;
+  z-index: -1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.capability-constellation::before {
+  inset: 8% 6%;
+}
+
+.capability-constellation::after {
+  inset: 22% 27%;
+}
+
+.capability-constellation__center {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 1;
+  display: grid;
+  width: 11rem;
+  min-height: 11rem;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  padding: 1.5rem;
+  background: var(--signal-violet);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  translate: -50% -50%;
+}
+
+.capability-constellation__nodes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capability-constellation__nodes li {
+  position: absolute;
+  z-index: 2;
+  width: min(31%, 22rem);
+  min-height: 10rem;
+  border: 1px solid currentColor;
+  padding: 1.25rem;
+}
+
+.capability-constellation__nodes li:nth-child(1) {
+  inset: 6% auto auto 0;
+}
+
+.capability-constellation__nodes li:nth-child(2) {
+  inset: 0 4% auto auto;
+}
+
+.capability-constellation__nodes li:nth-child(3) {
+  inset: auto 0 6% auto;
+}
+
+.capability-constellation__nodes li:nth-child(4) {
+  inset: auto auto 0 7%;
+}
+
+.capability-constellation__nodes strong,
+.cohort-cluster strong {
+  display: block;
+  font-size: clamp(1.25rem, 2vw, 1.85rem);
+  font-weight: 620;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.capability-constellation__nodes p,
+.cohort-cluster p {
+  margin: 1.5rem 0 0;
+  color: inherit;
+  line-height: 1.5;
+}
+
+.capability-constellation__nodes .rule-index,
+.cohort-cluster .rule-index {
+  display: block;
+  margin-block-end: 1rem;
+}
+
+.grade-band-chapter .rule-list li {
+  background: var(--signal-yellow);
+}
+
+.delivery-orbit__path::after,
+.school-pathway__route::after {
+  position: absolute;
+  inset: 50% 2rem auto;
+  z-index: 0;
+  height: 1px;
+  background: var(--foreground);
+  content: "";
+}
+
+.cohort-cluster {
+  position: relative;
+  min-height: 54rem;
+  isolation: isolate;
+}
+
+.cohort-cluster__outer > .section-heading {
+  margin-block-end: 0;
+}
+
+.cohort-cluster__fit,
+.cohort-cluster__responsibilities {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cohort-cluster__fit {
+  position: relative;
+  min-height: 39rem;
+  margin-block-start: 2rem;
+}
+
+.cohort-cluster__fit::before {
+  position: absolute;
+  inset: 1% 4% 4%;
+  z-index: -1;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  content: "";
+}
+
+.cohort-cluster__fit li {
+  position: absolute;
+  z-index: 2;
+  width: min(29%, 21rem);
+  min-height: 11rem;
+  border: 1px solid var(--foreground);
+  padding: 1.25rem;
+  background: var(--signal-yellow);
+}
+
+.cohort-cluster__fit li:nth-child(1) {
+  inset: 0 auto auto 0;
+}
+
+.cohort-cluster__fit li:nth-child(2) {
+  inset: 5% 0 auto auto;
+}
+
+.cohort-cluster__fit li:nth-child(3) {
+  inset: auto auto 0 8%;
+}
+
+.cohort-cluster__inner {
+  position: absolute;
+  inset: 18rem 12% auto auto;
+  z-index: 1;
+  width: min(49%, 38rem);
+  min-height: 30rem;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  padding: 4rem 4.5rem;
+}
+
+.cohort-cluster__inner::before {
+  position: absolute;
+  inset: -1.25rem;
+  z-index: -1;
+  border: 1px solid var(--foreground);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
+.cohort-cluster__inner .section-heading {
+  display: block;
+  margin-block-end: 1.5rem;
+}
+
+.cohort-cluster__inner .section-heading__index {
+  margin-block-end: 0.75rem;
+}
+
+.cohort-cluster__inner .section-heading__copy h2 {
+  font-size: clamp(2rem, 3.4vw, 3.5rem);
+}
+
+.cohort-cluster__inner .section-heading__copy p {
+  margin-block-start: 0.75rem;
+  color: var(--ink);
+}
+
+.cohort-cluster__responsibilities li {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0.75rem;
+  border-block-start: 1px solid var(--foreground);
+  padding-block: 0.75rem;
+}
+
+.cohort-cluster__responsibilities .rule-index {
+  margin: 0;
+}
+
+.cohort-cluster__responsibilities strong {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
 .action-row {
   display: flex;
   flex-wrap: wrap;
@@ -2005,6 +2232,110 @@
     grid-column: 8;
   }
 
+  .capability-constellation {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 1rem;
+    min-height: auto;
+  }
+
+  .capability-constellation::before {
+    inset: 4rem 50% 2rem auto;
+    width: 1px;
+    border: 0;
+    border-inline-start: 1px solid currentColor;
+    border-radius: 0;
+  }
+
+  .capability-constellation::after {
+    display: none;
+  }
+
+  .capability-constellation__center {
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    width: auto;
+    min-height: 4rem;
+    border-radius: 0;
+    translate: 0;
+  }
+
+  .capability-constellation__nodes {
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .capability-constellation__nodes li,
+  .capability-constellation__nodes li:nth-child(n) {
+    position: relative;
+    inset: auto;
+    grid-column: span 4;
+    width: auto;
+  }
+
+  .cohort-cluster {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2rem 1rem;
+    min-height: auto;
+  }
+
+  .cohort-cluster__outer,
+  .cohort-cluster__inner {
+    grid-column: 1 / -1;
+  }
+
+  .cohort-cluster__fit {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 1rem;
+    min-height: auto;
+  }
+
+  .cohort-cluster__fit::before {
+    inset: 50% 1rem auto;
+    height: 1px;
+    border: 0;
+    border-block-start: 1px solid var(--foreground);
+    border-radius: 0;
+  }
+
+  .cohort-cluster__fit li,
+  .cohort-cluster__fit li:nth-child(n) {
+    position: relative;
+    inset: auto;
+    grid-column: span 4;
+    width: auto;
+  }
+
+  .cohort-cluster__fit li:last-child {
+    grid-column: 3 / span 4;
+  }
+
+  .cohort-cluster__inner {
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-height: auto;
+    border-radius: 0;
+    padding: 2.5rem;
+  }
+
+  .cohort-cluster__inner::before {
+    inset: -0.75rem;
+    border-radius: 0;
+  }
+
+  .cohort-cluster__inner .section-heading {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
   .site-footer__actions a {
     min-height: 2.75rem;
     align-items: center;
@@ -2179,6 +2510,60 @@
     min-height: auto;
     gap: 1rem;
     padding-block: 0;
+  }
+
+  .capability-constellation {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .capability-constellation__nodes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .capability-constellation__nodes li,
+  .capability-constellation__nodes li:nth-child(n) {
+    grid-column: 1 / -1;
+    min-height: auto;
+  }
+
+  .cohort-cluster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cohort-cluster__fit,
+  .cohort-cluster__inner .section-heading {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cohort-cluster__fit::before {
+    inset: 1rem auto 1rem 1.5rem;
+    width: 1px;
+    height: auto;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--foreground);
+  }
+
+  .cohort-cluster__fit li,
+  .cohort-cluster__fit li:nth-child(n),
+  .cohort-cluster__fit li:last-child {
+    grid-column: 1 / -1;
+    min-height: auto;
+  }
+
+  .cohort-cluster__inner {
+    padding: 1.5rem;
+  }
+
+  .cohort-cluster__inner .section-heading__index,
+  .cohort-cluster__inner .section-heading__copy {
+    grid-column: 1 / -1;
+  }
+
+  .delivery-orbit__path::after,
+  .school-pathway__route::after {
+    inset: 1rem auto 1rem 50%;
+    width: 1px;
+    height: auto;
   }
 
   .pause-grid::before {
