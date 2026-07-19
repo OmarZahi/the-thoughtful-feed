@@ -123,6 +123,8 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
   const update = <Key extends keyof Values>(key: Key, value: Values[Key]) =>
     setValues((current) => ({ ...current, [key]: value }));
   const id = (field: InquiryField) => `${prefix}-${field}`;
+  const summaryTargetId = (field: InquiryField) =>
+    field === "gradeBands" ? `${id(field)}-0` : id(field);
   const errorId = (field: InquiryField) => `${id(field)}-error`;
   const describedBy = (field: InquiryField) =>
     errors[field] ? errorId(field) : undefined;
@@ -199,7 +201,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
             <ul>
               {summaryErrors.map(([field, error]) => (
                 <li key={field}>
-                  {focusOrder.includes(field) ? <a href={`#${id(field)}`}>{error}</a> : error}
+                  {focusOrder.includes(field) ? <a href={`#${summaryTargetId(field)}`}>{error}</a> : error}
                 </li>
               ))}
             </ul>
@@ -354,6 +356,8 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
               <label className="inquiry-option" key={value}>
                 <Checkbox
                   id={checkboxId}
+                  nativeButton
+                  render={<button type="button" />}
                   data-inquiry-field="gradeBands"
                   aria-labelledby={`${checkboxId}-label`}
                   aria-invalid={Boolean(errors.gradeBands)}

@@ -141,6 +141,19 @@ describe("InquiryForm", () => {
     await waitFor(() => expect(screen.getByRole("checkbox", { name: "Grades 4–5" })).toHaveFocus());
   });
 
+  it("links a grade-band summary error to the first focusable checkbox", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { gradeBands: "Choose at least one listed grade band." } }, { status: 400 })));
+    render(<InquiryForm kind="school" />);
+    const user = await fillSchool();
+    await user.click(screen.getByRole("button", { name: "Send school inquiry" }));
+
+    const link = await screen.findByRole("link", { name: "Choose at least one listed grade band." });
+    const checkbox = screen.getByRole("checkbox", { name: "Grades 4–5" });
+    expect(link).toHaveAttribute("href", "#school-inquiry-gradeBands-0");
+    expect(document.getElementById("school-inquiry-gradeBands-0")).toBe(checkbox);
+    expect(checkbox).toHaveAttribute("tabindex", "0");
+  });
+
   it("shows grade-band controls only for school inquiries", () => {
     const { rerender } = render(<InquiryForm kind="school" />);
     expect(screen.getByRole("checkbox", { name: "Grades 4–5" })).toBeVisible();
