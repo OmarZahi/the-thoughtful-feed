@@ -594,6 +594,7 @@ describe("civic grid design guard", () => {
   });
 
   it("keeps inquiry controls inside the Base UI Spatial Signal system", () => {
+    expect(source("components/forms/inquiry-form.tsx")).toMatch(/components\/ui\/(?:input|textarea|select|checkbox)/);
     const controls = Object.fromEntries(
       ["input", "textarea", "select", "checkbox"].map((name) => [
         name,
