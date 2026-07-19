@@ -47,6 +47,19 @@ for (const route of routes) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect(page.locator(frameworkErrorOverlay)).toHaveCount(0);
 
+      if (viewport.name !== "desktop") {
+        const heroGridTracks = await page.locator(".spatial-hero__grid").evaluate((element) =>
+          getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean).length,
+        );
+        expect(heroGridTracks).toBe(viewport.name === "tablet" ? 8 : 4);
+
+        const footerNavigationHeights = await page.locator(".site-footer__nav a").evaluateAll((links) =>
+          links.map((link) => link.getBoundingClientRect().height),
+        );
+        expect(footerNavigationHeights.length).toBeGreaterThan(0);
+        expect(footerNavigationHeights.every((height) => height >= 44)).toBe(true);
+      }
+
       if (viewport.name === "mobile") {
         await page.getByRole("button", { name: "Open navigation" }).click();
         const navigation = page.getByRole("dialog", { name: "Site navigation" });

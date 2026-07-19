@@ -9,14 +9,14 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: "http://localhost:4174",
     channel: "chrome",
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
+    command: "npm run dev -- --port 4174",
+    url: "http://localhost:4174",
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });

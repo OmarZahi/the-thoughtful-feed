@@ -18,7 +18,7 @@ export function SiteFooter() {
           </strong>
           <p>{siteMeta.tagline}</p>
         </div>
-        <nav aria-label="Footer">
+        <nav className="site-footer__nav" aria-label="Footer">
           <p className="site-footer__index">Explore</p>
           {[...primaryNavigation, ...utilityNavigation].map((item) => (
             <Link key={item.href} href={item.href}>

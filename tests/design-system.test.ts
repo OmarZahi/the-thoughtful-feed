@@ -1,5 +1,5 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const projectRoot = resolve(import.meta.dirname, "..");
@@ -39,6 +39,56 @@ function tsxSourceTree(path: string): string {
     .filter((entry) => entry.isFile() && /\.tsx$/.test(entry.name))
     .map((entry) => readFileSync(resolve(entry.parentPath, entry.name), "utf8"))
     .join("\n");
+}
+
+const ignoredProjectDirectories = new Set([
+  ".git",
+  ".next",
+  ".superpowers",
+  ".vinext",
+  ".wrangler",
+  "dist",
+  "node_modules",
+  "playwright-report",
+  "test-results",
+]);
+
+function projectFiles(extension: RegExp) {
+  const files: string[] = [];
+
+  function visit(directory: string) {
+    for (const entry of readdirSync(resolve(projectRoot, directory), { withFileTypes: true })) {
+      const path = directory ? `${directory}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        if (!ignoredProjectDirectories.has(entry.name)) visit(path);
+      } else if (extension.test(entry.name)) {
+        files.push(path);
+      }
+    }
+  }
+
+  visit("");
+  return files.sort();
+}
+
+function resolveProjectModule(specifier: string, importerDirectory: string) {
+  const base = specifier.startsWith("@/")
+    ? resolve(projectRoot, specifier.slice(2))
+    : specifier.startsWith(".")
+      ? resolve(projectRoot, importerDirectory, specifier)
+      : null;
+  if (!base) return null;
+
+  for (const candidate of [`${base}.tsx`, `${base}.ts`, resolve(base, "index.tsx"), resolve(base, "index.ts")]) {
+    if (existsSync(candidate)) {
+      return {
+        path: relative(projectRoot, candidate).replace(/(?:\/index)?\.tsx?$/, ""),
+        source: readFileSync(candidate, "utf8"),
+      };
+    }
+  }
+
+  throw new Error(`Unable to resolve ${specifier} from ${importerDirectory}`);
 }
 
 function cssSelectorsContaining(css: string, declaration: RegExp) {
@@ -120,6 +170,15 @@ describe("civic grid design guard", () => {
     expect(viteConfig).toMatch(
       /optimizeDeps:\s*\{[\s\S]*?exclude:\s*\["@base-ui\/react", "@base-ui\/utils"\],[\s\S]*?include:\s*\[\s*"use-sync-external-store\/shim",\s*"use-sync-external-store\/shim\/with-selector",\s*\]/,
     );
+  });
+
+  it("runs responsive browser coverage on an isolated deterministic server", () => {
+    const config = source("playwright.config.ts");
+
+    expect(config).toContain('baseURL: "http://localhost:4174"');
+    expect(config).toContain('url: "http://localhost:4174"');
+    expect(config).toMatch(/command: "npm run dev -- --port 4174"/);
+    expect(config).toContain("reuseExistingServer: false");
   });
 
   it("limits interaction motion and supplies a reduced-motion override", () => {
@@ -224,6 +283,13 @@ describe("civic grid design guard", () => {
     );
   });
 
+  it("reserves the four-column spatial hero override for widths below 768px", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toContain("@media (max-width: 767px)");
+    expect(css).not.toContain("@media (max-width: 768px)");
+  });
+
   it("linearizes every orbital chapter node across the full tablet grid", () => {
     const tablet = cssRuleBlock(source("app/globals.css"), "@media (max-width: 1080px)");
 
@@ -256,11 +322,25 @@ describe("civic grid design guard", () => {
   });
 
   it("keeps footer action links at a 44px target below desktop", () => {
-    const css = source("app/globals.css");
+    const tablet = cssRuleBlock(source("app/globals.css"), "@media (max-width: 1080px)");
 
-    expect(css).toMatch(
-      /@media \(max-width: 1080px\) \{[\s\S]*?\.site-footer__actions a \{\s*min-height: 2\.75rem;[\s\S]*?align-items: center;/,
+    expect(tablet).toMatch(
+      /\.site-footer__nav a,\s*\.site-footer__actions a \{[\s\S]*?min-height: 2\.75rem;[\s\S]*?align-items: center;/,
     );
+  });
+
+  it("keeps footer navigation links at a 44px target below desktop", () => {
+    const footer = source("components/site-footer.tsx");
+
+    expect(footer).toContain('className="site-footer__nav"');
+  });
+
+  it("caps Sheet entrance and exit translation at eight pixels", () => {
+    const sheet = source("components/ui/sheet.tsx");
+
+    expect(sheet).not.toMatch(/translate-[xy]-(?:[3-9]|[1-9]\d)/);
+    expect(sheet).toMatch(/data-\[side=right\]:data-starting-style:translate-x-2/);
+    expect(sheet).toMatch(/data-\[side=bottom\]:data-starting-style:translate-y-2/);
   });
 
   it("keeps homepage measurement and curriculum links at 44px below desktop", () => {
@@ -272,13 +352,23 @@ describe("civic grid design guard", () => {
   });
 
   it("uses radial ambient fields and an orbit drift animation with reduced-motion support", () => {
-    const css = source("app/globals.css");
+    const cssFiles = projectFiles(/\.css$/);
+    const tsxFiles = projectFiles(/\.tsx$/).filter((path) =>
+      path.startsWith("app/") || path.startsWith("components/"),
+    );
+    const css = cssFiles.map(source).join("\n");
+    const tsx = tsxFiles.map(source).join("\n");
 
     expect(css).toMatch(/\.spatial-field::before[^}]*radial-gradient/s);
     expect(css).not.toMatch(/linear-gradient|conic-gradient/i);
-    expect(cssSelectorsContaining(css, /radial-gradient/i)).toEqual([
-      ".spatial-field::before",
-    ]);
+    for (const path of cssFiles) {
+      for (const selector of cssSelectorsContaining(source(path), /radial-gradient/i)) {
+        expect(selector, path).toMatch(/\.(?:spatial-field|orbit-field)/);
+      }
+    }
+    expect(tsx).not.toMatch(
+      /(?:linear|radial|conic)(?:-gradient|Gradient)|\bbg-(?:linear|radial|conic)(?:-|["'\s])/i,
+    );
     expect(css).toContain("@keyframes orbit-drift");
     expect(css).not.toMatch(/signal-breathe/);
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
@@ -304,5 +394,20 @@ describe("civic grid design guard", () => {
     );
     expect(tsxSource).not.toMatch(/canvas|@radix-ui|\bCard\b|useScroll|useMotionValue|WebGL|(?:from|import)\s*["'][^"']*(?:three|@react-three)[^"']*["']/i);
     expect(routeSource).not.toMatch(/^\s*["']use client["']/m);
+  });
+
+  it("keeps homepage client boundaries limited to the two approved direct imports", () => {
+    const homepage = source("app/page.tsx");
+    const directImports = [...homepage.matchAll(/from\s+["']([^"']+)["']/g)]
+      .map((match) => resolveProjectModule(match[1], "app"))
+      .filter((module) => module !== null);
+    const clientImports = directImports
+      .filter((module) => /^\s*["']use client["']/m.test(module.source))
+      .map((module) => module.path);
+
+    expect(clientImports.sort()).toEqual([
+      "components/home/curriculum-constellation",
+      "components/home/lesson-scenario",
+    ]);
   });
 });

@@ -2813,7 +2813,9 @@
     border-radius: 0;
   }
 
+  .site-footer__nav a,
   .site-footer__actions a {
+    display: flex;
     min-height: 2.75rem;
     align-items: center;
   }
@@ -2825,7 +2827,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .spatial-hero__grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     min-height: auto;
