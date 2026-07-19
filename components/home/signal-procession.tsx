@@ -6,7 +6,7 @@ const steps = [
 
 export function SignalProcession() {
   return (
-    <nav className="signal-procession" aria-label="How the pause works">
+    <div className="signal-procession">
       <ol className="site-shell signal-procession__inner" aria-label="Attention pathway">
         {steps.map((step) => (
           <li
@@ -20,6 +20,6 @@ export function SignalProcession() {
           </li>
         ))}
       </ol>
-    </nav>
+    </div>
   );
 }

@@ -6,7 +6,7 @@ export function HomeHero() {
   return (
     <SpatialHero
       eyebrow={homeContent.hero.eyebrow}
-      title="Your attention has a shape."
+      title={homeContent.hero.title}
       body={homeContent.hero.body}
       scene={spatialScenes.attention}
       actions={[

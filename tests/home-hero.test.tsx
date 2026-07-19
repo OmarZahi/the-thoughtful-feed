@@ -40,6 +40,9 @@ describe("Attention Field hero", () => {
     render(<HomePage />);
     const pathway = within(screen.getByRole("list", { name: "Attention pathway" }));
 
+    expect(
+      screen.queryByRole("navigation", { name: "How the pause works" }),
+    ).not.toBeInTheDocument();
     expect(pathway.getAllByRole("listitem")).toHaveLength(3);
     expect(pathway.getByText("Notice")).toBeVisible();
     expect(pathway.getByText("Question")).toBeVisible();

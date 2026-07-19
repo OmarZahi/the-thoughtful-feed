@@ -207,6 +207,14 @@ describe("civic grid design guard", () => {
     );
   });
 
+  it("keeps homepage measurement and curriculum links at 44px below desktop", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toMatch(
+      /@media \(max-width: 1080px\) \{[\s\S]*?\.grade-explorer__footer a,\s*\.target-band \.text-link \{\s*min-height: 2\.75rem;[\s\S]*?align-items: center;/,
+    );
+  });
+
   it("uses radial ambient fields and an orbit drift animation with reduced-motion support", () => {
     const css = source("app/globals.css");
 

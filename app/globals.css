@@ -2009,6 +2009,12 @@
     min-height: 2.75rem;
     align-items: center;
   }
+
+  .grade-explorer__footer a,
+  .target-band .text-link {
+    min-height: 2.75rem;
+    align-items: center;
+  }
 }
 
 @media (max-width: 768px) {
