@@ -154,6 +154,24 @@ describe("InquiryForm", () => {
     expect(checkbox).toHaveAttribute("tabindex", "0");
   });
 
+  it("links a consent summary error to the focusable checkbox without breaking click or keyboard toggling", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { consent: "Confirm that we may respond to your inquiry." } }, { status: 400 })));
+    render(<InquiryForm kind="partner" />);
+    const user = await fillPartner();
+    await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
+
+    const link = await screen.findByRole("link", { name: "Confirm that we may respond to your inquiry." });
+    const checkbox = screen.getByRole("checkbox", { name: "You may use these details to respond to this inquiry." });
+    expect(link).toHaveAttribute("href", "#partner-inquiry-consent");
+    expect(document.querySelector("#partner-inquiry-consent")).toBe(checkbox);
+    expect(checkbox).toHaveAttribute("tabindex", "0");
+    await user.click(checkbox);
+    expect(checkbox).not.toBeChecked();
+    checkbox.focus();
+    await user.keyboard("[Space]");
+    expect(checkbox).toBeChecked();
+  });
+
   it("shows grade-band controls only for school inquiries", () => {
     const { rerender } = render(<InquiryForm kind="school" />);
     expect(screen.getByRole("checkbox", { name: "Grades 4–5" })).toBeVisible();

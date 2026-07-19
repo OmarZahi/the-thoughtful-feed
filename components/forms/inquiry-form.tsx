@@ -419,6 +419,8 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
         <label className="inquiry-option">
           <Checkbox
             id={id("consent")}
+            nativeButton
+            render={<button type="button" />}
             required
             data-inquiry-field="consent"
             aria-labelledby={`${id("consent")}-label`}
