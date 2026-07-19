@@ -191,6 +191,22 @@ describe("civic grid design guard", () => {
     );
   });
 
+  it("uses an asymmetric eight-column spatial hero at the tablet breakpoint", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toMatch(
+      /@media \(max-width: 1080px\) \{[\s\S]*?\.spatial-hero__grid \{\s*grid-template-columns: repeat\(8, minmax\(0, 1fr\)\);[\s\S]*?\.spatial-hero__copy \{\s*grid-column: 1 \/ span 5;[\s\S]*?\.spatial-hero__field \{\s*grid-column: 6 \/ -1;/,
+    );
+  });
+
+  it("keeps footer action links at a 44px target below desktop", () => {
+    const css = source("app/globals.css");
+
+    expect(css).toMatch(
+      /@media \(max-width: 1080px\) \{[\s\S]*?\.site-footer__actions a \{\s*min-height: 2\.75rem;[\s\S]*?align-items: center;/,
+    );
+  });
+
   it("uses radial ambient fields and an orbit drift animation with reduced-motion support", () => {
     const css = source("app/globals.css");
 

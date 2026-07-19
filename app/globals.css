@@ -1620,21 +1620,30 @@
   }
 
   .page-intro__grid,
-  .spatial-hero__grid,
   .home-hero__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
+  .spatial-hero__grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
   .page-intro__copy,
-  .spatial-hero__copy,
   .home-hero__copy {
     grid-column: 1 / span 7;
   }
 
+  .spatial-hero__copy {
+    grid-column: 1 / span 5;
+  }
+
   .page-intro__signal,
-  .spatial-hero__field,
   .home-hero__stage {
     grid-column: 8 / -1;
+  }
+
+  .spatial-hero__field {
+    grid-column: 6 / -1;
   }
 
   .page-intro h1,
@@ -1738,6 +1747,11 @@
 
   .capability-row__arrow {
     grid-column: 8;
+  }
+
+  .site-footer__actions a {
+    min-height: 2.75rem;
+    align-items: center;
   }
 }
 
