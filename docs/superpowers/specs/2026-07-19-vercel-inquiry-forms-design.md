@@ -1,7 +1,7 @@
 # The Thoughtful Feed — Vercel Inquiry Forms Design
 
 **Date:** 2026-07-19  
-**Status:** Approved in conversation; awaiting written-spec review
+**Status:** Approved
 
 ## 1. Objective
 
@@ -198,7 +198,7 @@ Provisioning sequence:
 2. Add Neon through the Vercel Marketplace so `DATABASE_URL` is injected into preview and production environments.
 3. Pull development environment values into an ignored `.env.local` only when local live-database verification is required.
 4. Generate and inspect the Drizzle migration, then apply it to the intended Neon database.
-5. Configure `RESEND_API_KEY`, `INQUIRY_FROM_EMAIL`, and `INQUIRY_TO_EMAIL` in Vercel.
+5. Configure `RESEND_API_KEY`, `INQUIRY_FROM_EMAIL`, `INQUIRY_TO_EMAIL`, and the canonical same-origin `SITE_URL` in Vercel.
 6. Deploy a preview, run one consented smoke inquiry, confirm the row and email delivery, then remove the smoke row if it is clearly marked test data.
 
 If Vercel or a Marketplace provider requires account-owner acceptance, billing confirmation, or sending-domain verification, pause only at that external authorization step and preserve all completed local work.
