@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { relative, resolve } from "node:path";
+import postcss, { type AtRule, type Rule } from "postcss";
 import { describe, expect, it } from "vitest";
 
 const projectRoot = resolve(import.meta.dirname, "..");
@@ -80,77 +81,75 @@ function expectDeclarations(css: string, selector: string, declarations: string[
   }
 }
 
-type CssRule = {
-  selector: string;
-  declarations: string;
+type InquiryRule = {
+  rule: Rule;
+  ancestorRules: Rule[];
+  ancestorAtRules: AtRule[];
 };
 
 function inquiryCssRules(css: string) {
-  const rules: CssRule[] = [];
+  const root = postcss.parse(css);
+  const rules: InquiryRule[] = [];
 
-  function visit(block: string) {
-    let cursor = 0;
+  root.walkRules((rule) => {
+    const ancestorRules: Rule[] = [];
+    const ancestorAtRules: AtRule[] = [];
+    let parent = rule.parent;
 
-    while (cursor < block.length) {
-      const open = block.indexOf("{", cursor);
-      if (open < 0) return;
-      const selector = block.slice(cursor, open).trim();
-      let depth = 0;
-      let close = open;
-
-      for (; close < block.length; close += 1) {
-        if (block[close] === "{") depth += 1;
-        if (block[close] === "}") depth -= 1;
-        if (depth === 0) break;
-      }
-
-      const declarations = block.slice(open + 1, close);
-      if (selector.startsWith("@")) {
-        visit(declarations);
-      } else if (selector.includes(".inquiry-")) {
-        rules.push({ selector, declarations });
-      }
-      cursor = close + 1;
+    while (parent) {
+      if (parent.type === "rule") ancestorRules.push(parent);
+      if (parent.type === "atrule") ancestorAtRules.push(parent);
+      parent = parent.parent;
     }
-  }
 
-  visit(css);
+    if ([rule, ...ancestorRules].some((candidate) => candidate.selector.includes(".inquiry-"))) {
+      rules.push({ rule, ancestorRules, ancestorAtRules });
+    }
+  });
+
   return rules;
 }
 
-function assertInquiryRuleSafety(rules: CssRule[]) {
-  const colorProperty = /^(?:color|background(?:-color)?|border(?:-.+)?|outline(?:-color)?|fill|stroke)$/;
-  const allowedColorWords = new Set(["solid", "dashed", "none", "currentcolor", "inherit", "initial", "unset", "revert", "revert-layer", "px", "rem", "em", "vh", "vw", "vmin", "vmax"]);
+function isPaintOrEffectProperty(property: string) {
+  return /^(?:color|background(?:-color|-image)?|border(?:-.+)?|outline(?:-color)?|text-decoration(?:-color)?|column-rule(?:-color)?|fill|stroke|accent-color|caret-color|opacity|(?:box|text)-shadow|filter|backdrop-filter)$/.test(property);
+}
 
-  for (const rule of rules) {
-    if (/(?:\.dark\b|:is\(\.dark|:where\(\.dark|data-theme\s*=\s*["']dark)/i.test(rule.selector)) {
-      throw new Error(`dark-qualified inquiry selector: ${rule.selector}`);
+function assertInquiryRuleSafety(rules: InquiryRule[]) {
+  const approvedVariables = new Set(["--background", "--foreground", "--muted", "--muted-foreground", "--border", "--input", "--ring"]);
+  const namedChromaticColors = /\b(?:aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|blue|brown|coral|crimson|cyan|fuchsia|gold|goldenrod|green|indigo|lime|magenta|maroon|navy|olive|orange|orchid|peru|pink|plum|purple|red|rebeccapurple|salmon|sienna|silver|skyblue|tan|teal|tomato|turquoise|violet|white|yellow)\b/i;
+
+  for (const { rule, ancestorRules, ancestorAtRules } of rules) {
+    const selectorContext = [rule, ...ancestorRules].map((candidate) => candidate.selector).join(" ");
+    if (/(?:\.dark\b|:is\(\.dark|:where\(\.dark|data-theme\s*=\s*["']dark)/i.test(selectorContext)) {
+      throw new Error(`dark-qualified inquiry selector: ${selectorContext}`);
+    }
+    if (ancestorAtRules.some((atRule) => /(?:prefers-color-scheme|color-scheme)\s*:\s*dark/i.test(atRule.params))) {
+      throw new Error(`dark inquiry at-rule context: ${selectorContext}`);
     }
 
-    for (const match of rule.declarations.matchAll(/([\w-]+)\s*:\s*([^;{}]+)/g)) {
-      const [, property, value] = match;
-      const normalizedValue = value.trim();
-
-      if (property === "opacity") throw new Error(`opacity in ${rule.selector}`);
+    rule.walkDecls((declaration) => {
+      const property = declaration.prop.toLowerCase();
+      const value = declaration.value.trim();
+      if (property === "color-scheme" && /\bdark\b/i.test(value)) {
+        throw new Error(`dark inquiry color scheme: ${selectorContext}`);
+      }
+      if (!isPaintOrEffectProperty(property)) return;
+      if (property === "opacity") throw new Error(`opacity in ${selectorContext}`);
       if (/^(?:filter|backdrop-filter|box-shadow|text-shadow)$/.test(property)) {
         throw new Error(`forbidden inquiry visual property: ${property}`);
       }
-      if (/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|(?:box|text)-shadow|(?:backdrop-)?filter|color-mix|transparent|rgba?\(|hsla?\(|oklch\(|glow/i.test(normalizedValue)) {
-        throw new Error(`forbidden inquiry visual value: ${property}: ${normalizedValue}`);
+      if (/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|transparent|color-mix|rgba?\(|hsla?\(|oklch\(/i.test(value)) {
+        throw new Error(`forbidden inquiry visual value: ${property}: ${value}`);
       }
-      if (colorProperty.test(property)) {
-        if (/#[\da-f]{3,8}\b/i.test(normalizedValue)) {
-          throw new Error(`chromatic inquiry color: ${property}: ${normalizedValue}`);
-        }
-        if (/var\(--/i.test(normalizedValue)) {
-          throw new Error(`unapproved inquiry color variable: ${property}: ${normalizedValue}`);
-        }
-        const colorWords = normalizedValue.match(/[a-z-]+/gi) ?? [];
-        if (colorWords.some((word) => !allowedColorWords.has(word.toLowerCase()))) {
-          throw new Error(`named inquiry color: ${property}: ${normalizedValue}`);
+      if (/#[\da-f]{3,8}\b/i.test(value) || namedChromaticColors.test(value)) {
+        throw new Error(`chromatic inquiry color: ${property}: ${value}`);
+      }
+      for (const variable of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
+        if (!approvedVariables.has(variable[1])) {
+          throw new Error(`unapproved inquiry variable: ${property}: ${value}`);
         }
       }
-    }
+    });
   }
 }
 
@@ -542,8 +541,37 @@ describe("civic grid design guard", () => {
     expect(rules).toHaveLength(3);
     expect(() => assertInquiryRuleSafety([rules[1]])).toThrow(/opacity/i);
     expect(() => assertInquiryRuleSafety([rules[2]])).toThrow(/dark-qualified/i);
-    expect(() => assertInquiryRuleSafety(inquiryCssRules(".inquiry-form { background: #ff00ff; }"))).toThrow(/chromatic/i);
-    expect(() => assertInquiryRuleSafety(inquiryCssRules(".inquiry-form { border-color: rebeccapurple; }"))).toThrow(/named/i);
+    for (const [name, css] of [
+      ["nested rule", ".inquiry-shell { & .child { opacity: .5; } }"],
+      ["duplicate selector", ".inquiry-form { border: 1px solid currentColor; } .inquiry-form { opacity: .5; }"],
+      ["dark at-rule", "@media (prefers-color-scheme: dark) { .inquiry-form { color: currentColor; } }"],
+      ["dark color scheme", ".inquiry-form { color-scheme: dark; }"],
+      ["literal gradient", ".inquiry-form { background-image: linear-gradient(red, blue); }"],
+      ["gradient variable", ".inquiry-form { background-image: var(--gradient); }"],
+      ["shadow", ".inquiry-form { box-shadow: 0 0 1px currentColor; }"],
+      ["text shadow", ".inquiry-form { text-shadow: 0 0 1px currentColor; }"],
+      ["filter", ".inquiry-form { filter: blur(1px); }"],
+      ["backdrop filter", ".inquiry-form { backdrop-filter: blur(1px); }"],
+      ["alpha color", ".inquiry-form { color: #17171380; }"],
+      ["accent color", ".inquiry-form { accent-color: red; }"],
+      ["caret color", ".inquiry-form { caret-color: rebeccapurple; }"],
+      ["unapproved variable", ".inquiry-form { border-color: var(--signal-violet); }"],
+    ] as const) {
+      expect(() => assertInquiryRuleSafety(inquiryCssRules(css)), name).toThrow();
+    }
+  });
+
+  it("ignores inquiry-looking comments and strings while retaining nested inquiry rules", () => {
+    const rules = inquiryCssRules(`
+      /* .inquiry-comment { opacity: .5; } */
+      @media (prefers-reduced-motion: reduce) {
+        .inquiry-form { content: "gradient } shadow filter"; border: 1px solid currentColor; }
+      }
+    `);
+
+    expect(rules).toHaveLength(1);
+    expect(() => assertInquiryRuleSafety(rules)).not.toThrow();
+    expect(() => assertInquiryRuleSafety(inquiryCssRules(".inquiry-form { color: var(--foreground); background: var(--background); border: 1px solid currentColor; }"))).not.toThrow();
   });
 
   it("keeps inquiry controls inside the Base UI Spatial Signal system", () => {
