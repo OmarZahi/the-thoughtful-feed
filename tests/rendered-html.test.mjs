@@ -112,3 +112,56 @@ test("server-renders the school cohort cluster", async () => {
     assert.ok(html.includes(copy), `expected schools to include: ${copy}`);
   }
 });
+
+test("server-renders the partner support network", async () => {
+  const response = await render("/partners");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /data-spatial-chapter="support-network"/);
+  assert.match(html, /data-spatial-scene="partners"/);
+  for (const copy of [
+    "Funding",
+    "Research",
+    "Implementation",
+    "Strategic collaboration",
+    "Targets stay targets",
+    "Evidence before claims",
+    "Student privacy",
+    "Build",
+    "Deliver",
+    "Learn",
+    "Improve",
+  ]) {
+    assert.ok(html.includes(copy), `expected partners to include: ${copy}`);
+  }
+  assert.match(html, /id="inquiry"/);
+  assert.match(html, /href="\/contact#partner"/);
+});
+
+test("server-renders the impact evidence radar with targets confined to their labelled region", async () => {
+  const response = await render("/impact");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /data-spatial-chapter="evidence-radar"/);
+  assert.match(html, /data-spatial-scene="impact"/);
+  assert.ok(html.includes("No impact claims yet"));
+
+  for (const label of ["First-year targets", "Intended outcomes", "Evaluation plans", "Future evidence"]) {
+    const heading = new RegExp(`<h2 id="([^"]+)">${label}<\\/h2>`).exec(html);
+    assert.ok(heading, `expected impact region heading: ${label}`);
+    assert.match(html, new RegExp(`<section[^>]+aria-labelledby="${heading[1]}"`));
+  }
+
+  const targets = /<section[^>]+aria-labelledby="impact-targets-title"[^>]*>([\s\S]*?)<\/section>/.exec(html);
+  assert.ok(targets, "expected a labelled First-year targets region");
+  for (const target of ["5 pilot schools", "500 students"]) {
+    assert.ok(targets[1].includes(target), `expected target region to include: ${target}`);
+    for (const regionId of ["impact-outcomes-title", "impact-evaluation-title", "impact-evidence-title"]) {
+      const region = new RegExp(`<section[^>]+aria-labelledby="${regionId}"[^>]*>([\\s\\S]*?)<\\/section>`).exec(html);
+      assert.ok(region, `expected labelled impact region: ${regionId}`);
+      assert.ok(!region[1].includes(target), `expected ${target} only in the target region`);
+    }
+  }
+});

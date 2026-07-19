@@ -200,6 +200,32 @@ describe("public routes", () => {
     ).toBeVisible();
   });
 
+  it("renders partners as a named support network with every collaboration and trust commitment", () => {
+    const { container } = render(<PartnersPage />);
+    const chapter = container.querySelector('[data-spatial-chapter="support-network"]');
+
+    expect(chapter).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "Partners field" })).toBeVisible();
+    for (const supportType of ["Funding", "Research", "Implementation", "Strategic collaboration"]) {
+      expect(screen.getByRole("heading", { name: supportType })).toBeVisible();
+    }
+    for (const commitment of ["Targets stay targets", "Evidence before claims", "Student privacy"]) {
+      expect(screen.getByText(commitment)).toBeVisible();
+    }
+    for (const stage of ["Build", "Deliver", "Learn", "Improve"]) {
+      expect(screen.getByText(stage)).toBeVisible();
+    }
+    expect(container.querySelector("#inquiry")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Start a partner conversation" })).toHaveAttribute(
+      "href",
+      "/contact#partner",
+    );
+
+    const source = readFileSync(resolve(process.cwd(), "app/partners/page.tsx"), "utf8");
+    expect(source).toContain("<SpatialHero");
+    expect(source).not.toContain("<PageHero");
+  });
+
   it("provides future-ready founder, team, research, and case-study modules", () => {
     render(<AboutPage />);
     expect(screen.getByRole("heading", { name: "Founder’s note" })).toBeVisible();
@@ -220,5 +246,31 @@ describe("public routes", () => {
 
     expect(status).toBeVisible();
     expect(field).toHaveAccessibleName("Impact field");
+  });
+
+  it("separates impact targets, outcomes, plans, and future evidence without presenting targets as results", () => {
+    const { container } = render(<ImpactPage />);
+    const chapter = container.querySelector('[data-spatial-chapter="evidence-radar"]');
+
+    expect(chapter).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "Impact field" })).toBeVisible();
+
+    const regionNames = ["First-year targets", "Intended outcomes", "Evaluation plans", "Future evidence"];
+    for (const name of regionNames) {
+      expect(screen.getByRole("region", { name })).toBeVisible();
+    }
+
+    const targetRegion = screen.getByRole("region", { name: "First-year targets" });
+    for (const target of ["5 pilot schools", "500 students"]) {
+      const exactMatches = screen.getAllByText(target, { exact: true });
+      expect(exactMatches).toHaveLength(1);
+      expect(targetRegion).toContainElement(exactMatches[0]);
+    }
+    expect(screen.getByText("No impact claims yet")).toBeVisible();
+
+    const source = readFileSync(resolve(process.cwd(), "app/impact/page.tsx"), "utf8");
+    expect(source).toContain("<SpatialHero");
+    expect(source).not.toContain("<PageHero");
+    expect(source).not.toMatch(/data-(?:progress|completed)|className=[^\n]*checkmark/i);
   });
 });

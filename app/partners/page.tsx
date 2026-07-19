@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { CtaBanner } from "@/components/cta-banner";
 import { FutureModule } from "@/components/future-module";
-import { PageHero } from "@/components/page-hero";
 import { SectionHeading } from "@/components/section-heading";
+import { SpatialHero } from "@/components/spatial/spatial-hero";
+import { spatialScenes } from "@/content/spatial-scenes";
 
 export const metadata: Metadata = { title: "Partners · The Thoughtful Feed" };
 
@@ -19,40 +20,50 @@ const commitments = [
   ["Student privacy", "The public site does not collect student responses, profiles, or social-media information."],
 ] as const;
 
+const supportPathway = [
+  ["Build", "Curriculum development"],
+  ["Deliver", "Pilot delivery"],
+  ["Learn", "Responsible evaluation"],
+  ["Improve", "Refinement"],
+] as const;
+
 export default function PartnersPage() {
   return (
-    <main id="main-content" tabIndex={-1} data-route="partners">
-      <PageHero
+    <main id="main-content" tabIndex={-1} data-route="partners" data-spatial-chapter="support-network">
+      <SpatialHero
         eyebrow="Partners"
         title="Build the first cohort with us."
         body="Early support creates the time, expertise, and learning conditions needed to build responsibly before scaling."
-        accent="First-year target · 500 students"
-        tone="coral"
-        mark="↗"
+        status="Partnership inquiries open"
+        scene={spatialScenes.partners}
       />
 
-      <section className="section-block" data-tone="coral">
-        <div className="site-shell">
+      <section className="section-block support-network-chapter" data-tone="coral">
+        <div className="site-shell support-network">
           <SectionHeading index="01 / Support types" title="Support can take more than one form." />
-          <ol className="rule-list">
-            {partnershipTypes.map(([title, body], index) => (
-              <li key={title}>
-                <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
-                <strong>{title}</strong>
-                <p>{body}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="support-network__field">
+            <p className="support-network__core">Partner support</p>
+            <ol className="support-network__nodes" aria-label="Partner support network">
+              {partnershipTypes.map(([title, body], index) => (
+                <li key={title}>
+                  <span className="rule-index">{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
       <section className="section-block" data-tone="violet">
         <div className="site-shell">
           <SectionHeading index="02 / What support enables" title="Build. Deliver. Learn. Improve." body="Support connects the work that happens before a pilot with the learning that must happen after it." />
-          <ol className="pause-grid" aria-label="What partner support enables">
-            {["Curriculum development", "Pilot delivery", "Responsible evaluation", "Refinement"].map((item, index) => (
-              <li className="pause-step" data-tone="violet" key={item}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
+          <ol className="pause-grid support-route__path" aria-label="Build, deliver, learn, improve pathway">
+            {supportPathway.map(([stage, item], index) => (
+              <li className="pause-step" data-tone="violet" key={stage}>
+                <span>{String(index + 1).padStart(2, "0")} / {stage}</span>
+                <h3>{stage}</h3>
                 <p>{item}</p>
               </li>
             ))}
