@@ -52,6 +52,29 @@ test("server-renders the complete homepage journey", async () => {
   );
 });
 
+const spatialRouteContracts = [
+  ["/", "attention", null],
+  ["/curriculum", "curriculum", "capability-constellation"],
+  ["/schools", "schools", "cohort-cluster"],
+  ["/partners", "partners", "support-network"],
+  ["/impact", "impact", "evidence-radar"],
+  ["/about", "about", "origin-field"],
+  ["/faq", "faq", "signal-layers"],
+  ["/contact", "contact", "audience-portals"],
+];
+
+test("server-renders every approved scene and chapter contract", async () => {
+  for (const [pathname, scene, chapter] of spatialRouteContracts) {
+    const response = await render(pathname);
+    assert.equal(response.status, 200, pathname);
+    const html = await response.text();
+    assert.match(html, new RegExp(`data-spatial-scene="${scene}"`), pathname);
+    if (chapter) {
+      assert.match(html, new RegExp(`data-spatial-chapter="${chapter}"`), pathname);
+    }
+  }
+});
+
 const publicRoutes = [
   ["/curriculum", "Practical learning for life online."],
   ["/schools", "A pilot built around your school."],

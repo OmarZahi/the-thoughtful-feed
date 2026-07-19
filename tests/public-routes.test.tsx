@@ -14,6 +14,17 @@ import { spatialScenes } from "../content/spatial-scenes";
 import HomePage from "../app/page";
 
 describe("public routes", () => {
+  const routeScenes = [
+    [HomePage, "attention", null],
+    [CurriculumPage, "curriculum", "capability-constellation"],
+    [SchoolsPage, "schools", "cohort-cluster"],
+    [PartnersPage, "partners", "support-network"],
+    [ImpactPage, "impact", "evidence-radar"],
+    [AboutPage, "about", "origin-field"],
+    [FaqPage, "faq", "signal-layers"],
+    [ContactPage, "contact", "audience-portals"],
+  ] as const;
+
   it("renders a server-safe spatial hero with its complete signal and scene", () => {
     const { container } = render(
       <SpatialHero
@@ -59,6 +70,15 @@ describe("public routes", () => {
 
     expect(container.querySelectorAll("#main-content")).toHaveLength(1);
     expect(container.querySelector("main#main-content")).toHaveAttribute("tabindex", "-1");
+  });
+
+  it.each(routeScenes)("maps %s to the %s scene and its approved chapter hook", (Page, scene, chapter) => {
+    const { container } = render(<Page />);
+
+    expect(container.querySelector(`[data-spatial-scene="${scene}"]`)).toBeInTheDocument();
+    if (chapter) {
+      expect(container.querySelector(`[data-spatial-chapter="${chapter}"]`)).toBeInTheDocument();
+    }
   });
 
   it.each([

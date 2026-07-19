@@ -41,6 +41,12 @@ function tsxSourceTree(path: string): string {
     .join("\n");
 }
 
+function cssSelectorsContaining(css: string, declaration: RegExp) {
+  return [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter((match) => declaration.test(match[2]))
+    .map((match) => match[1].trim());
+}
+
 function hexLuminance(hex: string) {
   const channels = hex.match(/[a-f\d]{2}/gi)?.map((value) => Number.parseInt(value, 16) / 255) ?? [];
   const [red, green, blue] = channels.map((channel) =>
@@ -270,6 +276,9 @@ describe("civic grid design guard", () => {
 
     expect(css).toMatch(/\.spatial-field::before[^}]*radial-gradient/s);
     expect(css).not.toMatch(/linear-gradient|conic-gradient/i);
+    expect(cssSelectorsContaining(css, /radial-gradient/i)).toEqual([
+      ".spatial-field::before",
+    ]);
     expect(css).toContain("@keyframes orbit-drift");
     expect(css).not.toMatch(/signal-breathe/);
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
@@ -277,13 +286,23 @@ describe("civic grid design guard", () => {
   });
 
   it("keeps the implementation server-first and free of banned composition", () => {
+    const routeSource = [
+      "app/page.tsx",
+      "app/curriculum/page.tsx",
+      "app/schools/page.tsx",
+      "app/partners/page.tsx",
+      "app/impact/page.tsx",
+      "app/about/page.tsx",
+      "app/faq/page.tsx",
+      "app/contact/page.tsx",
+    ].map(source).join("\n");
     const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
     const tsxSource = [tsxSourceTree("app"), tsxSourceTree("components")].join("\n");
 
     expect(applicationSource).not.toMatch(
-      /<canvas|@radix-ui|components\/ui\/card|scrollYProgress|useScroll|useTransform/i,
+      /<canvas|\bWebGL\b|@radix-ui|components\/ui\/card|scrollYProgress|useScroll|useTransform/i,
     );
     expect(tsxSource).not.toMatch(/canvas|@radix-ui|\bCard\b|useScroll|useMotionValue|WebGL|(?:from|import)\s*["'][^"']*(?:three|@react-three)[^"']*["']/i);
-    expect(source("app/page.tsx")).not.toMatch(/^\s*["']use client["']/m);
+    expect(routeSource).not.toMatch(/^\s*["']use client["']/m);
   });
 });

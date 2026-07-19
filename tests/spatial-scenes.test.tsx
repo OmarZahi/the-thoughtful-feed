@@ -42,5 +42,6 @@ describe("spatial scenes", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Pay attention." })).toBeInTheDocument();
     expect(container.querySelector("article")).not.toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(container.querySelector('[role="card"]')).not.toBeInTheDocument();
   });
 });
