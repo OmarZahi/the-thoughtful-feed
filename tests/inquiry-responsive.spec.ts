@@ -87,3 +87,12 @@ test("inquiry transitions stop under reduced motion", async ({ page }) => {
   });
   expect(milliseconds).toBeLessThanOrEqual(0.01);
 });
+
+test("native consent checkbox remains compact without mobile overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/partners#inquiry", { waitUntil: "networkidle" });
+
+  const consent = page.getByRole("checkbox", { name: "You may use these details to respond to this inquiry." });
+  await expect(consent).toHaveCSS("width", "20px");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});

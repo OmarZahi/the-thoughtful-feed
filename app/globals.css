@@ -2439,7 +2439,7 @@
   .inquiry-form__row { grid-template-columns: 1fr; }
   .inquiry-field + .inquiry-field { border-left: 0; border-top: 1px solid currentColor; }
   .inquiry-actions { align-items: stretch; flex-direction: column; }
-  .inquiry-actions button { min-height: 44px; width: 100%; }
+  .inquiry-actions button[type="submit"] { min-height: 44px; width: 100%; }
 }
 
 @media (max-width: 1080px) {
