@@ -406,14 +406,63 @@ describe("civic grid design guard", () => {
   });
 
   it("keeps inquiry controls inside the Base UI Spatial Signal system", () => {
-    const controlSource = ["input", "textarea", "select", "checkbox"]
-      .map((name) => source(`components/ui/${name}.tsx`))
-      .join("\n");
+    const controls = Object.fromEntries(
+      ["input", "textarea", "select", "checkbox"].map((name) => [
+        name,
+        source(`components/ui/${name}.tsx`),
+      ]),
+    );
+    const controlSource = Object.values(controls).join("\n");
     const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
-    expect(controlSource).toMatch(/@base-ui\/react/);
-    expect(controlSource).not.toMatch(/shadow-|backdrop-|cn-menu-translucent|rounded-(?:md|lg)|rounded-\[4px\]|dark:/);
+    const inquiryCss = source("app/globals.css");
+
+    expect(controls.input).toContain('from "@base-ui/react/input"');
+    expect(controls.select).toContain('from "@base-ui/react/select"');
+    expect(controls.checkbox).toContain('from "@base-ui/react/checkbox"');
+    expect(controls.textarea).toContain('React.ComponentProps<"textarea">');
+    expect(controls.input).toMatch(/h-11[^"\n]*rounded-\[2px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*px-3/);
+    expect(controls.textarea).toMatch(/min-h-36[^"\n]*rounded-\[2px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*px-3[^"\n]*py-2/);
+    expect(controls.select).toMatch(/h-11[^"\n]*w-full[^"\n]*rounded-\[2px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*px-3/);
+    expect(controls.select).toMatch(/min-h-11[^"\n]*rounded-\[1px\][^"\n]*px-3[^"\n]*focus:bg-foreground[^"\n]*focus:text-background/);
+    expect(controls.checkbox).toMatch(/size-5[^"\n]*rounded-\[1px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*after:-inset-3/);
+    for (const control of Object.values(controls)) {
+      expect(control).toContain("duration-150");
+      expect(control).toMatch(/focus-visible:ring-2/);
+    }
+
+    expect(controlSource).not.toMatch(/shadow-|backdrop-|cn-menu-translucent|rounded-(?:xs|sm|md|lg|xl|2xl|3xl|full)|rounded-\[(?![012]px\])/);
+    expect(controlSource).not.toMatch(/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|transparent|color-mix|rgba\(|hsla\(|oklch\(|(?:^|[\s"':])(?:[a-z-]+:)*opacity-(?!100\b)\d+|(?:bg|text|border|ring)-[\w-]+\/(?:\d+|\[)/);
+    expect(controlSource).not.toMatch(/(?:filter|blur-|brightness-|drop-shadow|glow|shadow|backdrop)|(?:bg|text|border|ring)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|signal|accent|primary|secondary|destructive)(?:-|\/|\b)|(?:^|\s)dark:/);
+    expect(controlSource).not.toMatch(/duration-(?!(?:150)\b)\d+|\b(?:[2-9]\d\d|[1-9]\d{3,})ms\b|transition-(?:all|opacity|transform)|(?:animate|slide|zoom|fade|translate)-/);
     expect(applicationSource).not.toMatch(/@radix-ui|from ["']radix-ui["']|components\/ui\/card/i);
-    expect(source("app/globals.css")).toContain(".inquiry-form");
-    expect(source("app/globals.css")).not.toMatch(/\.inquiry[^{}]*\{[^{}]*(?:linear-gradient|conic-gradient|box-shadow|backdrop-filter)/s);
+    expect(inquiryCss).not.toMatch(/\.inquiry[^{}]*\{[^{}]*(?:linear-gradient|radial-gradient|conic-gradient|repeating-linear-gradient|repeating-radial-gradient|box-shadow|filter|backdrop-filter|color-mix|rgba\(|hsla\(|oklch\(|transparent)/s);
+    for (const selector of [
+      ".inquiry-chapter",
+      ".inquiry-layout",
+      ".inquiry-layout__intro",
+      ".inquiry-form",
+      ".inquiry-form__row",
+      ".inquiry-field",
+      ".inquiry-field + .inquiry-field",
+      ".inquiry-field--wide",
+      ".inquiry-label",
+      ".inquiry-help, .inquiry-count",
+      ".inquiry-error",
+      ".inquiry-options",
+      ".inquiry-option",
+      '.inquiry-form [data-slot="input"], .inquiry-form [data-slot="select-trigger"]',
+      ".inquiry-privacy",
+      ".inquiry-honeypot",
+      ".inquiry-actions",
+      ".inquiry-summary",
+      ".inquiry-success",
+      ".inquiry-actions button",
+    ]) {
+      expect(inquiryCss).toContain(selector);
+    }
+    expect(inquiryCss).toMatch(/\.inquiry-form \{[^}]*grid-column: 6 \/ -1;[^}]*border-block: 1px solid currentColor;/);
+    expect(inquiryCss).toMatch(/\.inquiry-option \{[^}]*min-height: 44px;/);
+    expect(inquiryCss).toMatch(/\.inquiry-form \[data-slot="input"\], .inquiry-form \[data-slot="select-trigger"\] \{[^}]*min-height: 44px;/);
+    expect(inquiryCss).toMatch(/\.inquiry-actions button \{[^}]*min-height: 44px;[^}]*width: 100%;/);
   });
 });
