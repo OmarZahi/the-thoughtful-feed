@@ -11,10 +11,15 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-shell site-footer__grid">
         <div className="site-footer__brand">
-          <strong><span className="brand-mark" aria-hidden="true">Ⅱ</span>{siteMeta.name}</strong>
+          <p className="site-footer__index">00 / The Thoughtful Feed</p>
+          <strong>
+            <span className="brand-mark" aria-hidden="true"><span className="brand-orbit" />Ⅱ</span>
+            {siteMeta.name}
+          </strong>
           <p>{siteMeta.tagline}</p>
         </div>
         <nav aria-label="Footer">
+          <p className="site-footer__index">Explore</p>
           {[...primaryNavigation, ...utilityNavigation].map((item) => (
             <Link key={item.href} href={item.href}>
               {item.label}
@@ -22,9 +27,10 @@ export function SiteFooter() {
           ))}
         </nav>
         <div className="site-footer__actions">
+          <p className="site-footer__index">Start here</p>
           {audienceActions.map((action) => (
             <Link key={action.href} href={action.href}>
-              {action.label} <span aria-hidden="true">↗</span>
+              <span>{action.label}</span><span aria-hidden="true">↗</span>
             </Link>
           ))}
         </div>

@@ -1,4 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SiteHeader } from "../components/site-header";
 
@@ -14,10 +16,18 @@ describe("site header", () => {
     );
     expect(screen.getByRole("link", { name: "Start a conversation" })).toHaveClass("header-cta");
     expect(document.querySelector(".brand-mark")).toHaveTextContent("Ⅱ");
+    expect(document.querySelector(".brand-orbit")).toBeVisible();
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute(
       "aria-haspopup",
       "dialog",
     );
+  });
+
+  it("keeps the sheet menu and spatial chrome implementation contracts", () => {
+    const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
+
+    expect(read("components/site-header.tsx")).toContain("<Sheet>");
+    expect(read("components/cta-banner.tsx")).not.toMatch(/Card/);
   });
 
   it("uses a 48px mobile navigation target", () => {

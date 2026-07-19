@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import AboutPage from "../app/about/page";
 import ContactPage from "../app/contact/page";
@@ -7,9 +9,42 @@ import FaqPage from "../app/faq/page";
 import ImpactPage from "../app/impact/page";
 import PartnersPage from "../app/partners/page";
 import SchoolsPage from "../app/schools/page";
+import { SpatialHero } from "../components/spatial/spatial-hero";
+import { spatialScenes } from "../content/spatial-scenes";
 import HomePage from "../app/page";
 
 describe("public routes", () => {
+  it("renders a server-safe spatial hero with its complete signal and scene", () => {
+    const { container } = render(
+      <SpatialHero
+        eyebrow="Curriculum"
+        title="Practical learning for life online."
+        body="Practice tools for life online."
+        status="In development"
+        scene={spatialScenes.curriculum}
+        actions={[
+          { label: "Explore the curriculum", href: "/curriculum" },
+          { label: "Talk with us", href: "/contact", variant: "secondary" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Curriculum")).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Practical learning for life online." })).toBeVisible();
+    expect(screen.getByText("Practice tools for life online.")).toBeVisible();
+    expect(screen.getByText("In development")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Explore the curriculum" })).toHaveAttribute("href", "/curriculum");
+    expect(screen.getByRole("link", { name: "Talk with us" })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("figure", { name: "Curriculum field" })).toBeVisible();
+    expect(container.querySelector(".spatial-hero__copy")?.compareDocumentPosition(
+      container.querySelector(".orbit-field")!,
+    )).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("keeps SpatialHero server-rendered", () => {
+    const source = readFileSync(resolve(process.cwd(), "components/spatial/spatial-hero.tsx"), "utf8");
+    expect(source).not.toMatch(/^['\"]use client['\"]/);
+  });
   it.each([
     HomePage,
     CurriculumPage,
@@ -49,17 +84,18 @@ describe("public routes", () => {
   });
 
   it.each([
-    [CurriculumPage, "violet", "04"],
-    [SchoolsPage, "yellow", "05"],
-    [PartnersPage, "coral", "↗"],
-    [ImpactPage, "violet", "500"],
-    [AboutPage, "mint", "Ⅱ"],
-    [FaqPage, "yellow", "?"],
-    [ContactPage, "coral", "↗"],
-  ] as const)("gives %s a Human Signal page field", (Page, tone, mark) => {
+    [CurriculumPage, "curriculum"],
+    [SchoolsPage, "schools"],
+    [PartnersPage, "partners"],
+    [ImpactPage, "impact"],
+    [AboutPage, "about"],
+    [FaqPage, "faq"],
+    [ContactPage, "contact"],
+  ] as const)("gives %s its mapped spatial scene field", (Page, scene) => {
     const { container } = render(<Page />);
-    expect(container.querySelector(`.page-intro[data-page-tone="${tone}"]`)).toBeInTheDocument();
-    expect(container.querySelector(".page-intro__mark")).toHaveTextContent(mark);
+    expect(container.querySelector(".spatial-hero")).toBeInTheDocument();
+    expect(container.querySelector(`.orbit-field[data-spatial-scene="${scene}"]`)).toBeInTheDocument();
+    expect(container.querySelector(".spatial-hero__status")).toHaveTextContent(/\S/);
   });
 
   it.each([
@@ -136,17 +172,12 @@ describe("public routes", () => {
     expect(screen.getAllByText("In development").length).toBeGreaterThanOrEqual(2);
   });
 
-  it("exposes the Impact target label while preserving the visual mark", () => {
+  it("keeps the Impact target claim explicit in the spatial hero", () => {
     const { container } = render(<ImpactPage />);
-    const label = screen.getByText("500 students / First-year target");
-    const mark = container.querySelector(".page-intro__mark");
-    const orbit = container.querySelector(".page-intro__orbit");
+    const status = screen.getByText("No impact claims yet");
+    const field = container.querySelector(".orbit-field[data-spatial-scene=\"impact\"]");
 
-    expect(label).toBeVisible();
-    expect(label).not.toHaveAttribute("aria-hidden", "true");
-    expect(label.parentElement).not.toHaveAttribute("aria-hidden", "true");
-    expect(mark).toHaveTextContent("500");
-    expect(mark).toHaveAttribute("aria-hidden", "true");
-    expect(orbit).toHaveAttribute("aria-hidden", "true");
+    expect(status).toBeVisible();
+    expect(field).toHaveAccessibleName("Impact field");
   });
 });

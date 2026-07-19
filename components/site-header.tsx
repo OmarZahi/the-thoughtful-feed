@@ -29,7 +29,10 @@ export function SiteHeader() {
       </a>
       <div className="site-shell site-header__inner">
         <Link className="brand" href="/" aria-label={`${siteMeta.name} home`}>
-          <span className="brand-mark" aria-hidden="true">Ⅱ</span>
+          <span className="brand-mark" aria-hidden="true">
+            <span className="brand-orbit" />
+            Ⅱ
+          </span>
           <span>{siteMeta.name}</span>
         </Link>
 

@@ -23,24 +23,26 @@ export function CtaBanner({
   tone = "yellow",
 }: CtaBannerProps) {
   return (
-    <section className="site-shell cta-banner" data-tone={tone}>
-      <div className="cta-banner__copy">
-        <p className="eyebrow">Next step</p>
-        <h2>{title}</h2>
-        <p>{body}</p>
-      </div>
-      <div className="cta-banner__actions">
-        <Link className={buttonVariants({ variant: "default", size: "lg" })} href={primaryHref}>
-          {primaryLabel}
-        </Link>
-        {secondaryLabel && secondaryHref ? (
-          <Link
-            className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-            href={secondaryHref}
-          >
-            {secondaryLabel}
+    <section className="spatial-cta cta-banner" data-tone={tone}>
+      <div className="site-shell spatial-cta__grid">
+        <div className="cta-banner__copy">
+          <p className="eyebrow">Next step</p>
+          <h2>{title}</h2>
+          <p>{body}</p>
+        </div>
+        <div className="cta-banner__actions">
+          <Link className={buttonVariants({ variant: "default", size: "lg" })} href={primaryHref}>
+            {primaryLabel}
           </Link>
-        ) : null}
+          {secondaryLabel && secondaryHref ? (
+            <Link
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
+              href={secondaryHref}
+            >
+              {secondaryLabel}
+            </Link>
+          ) : null}
+        </div>
       </div>
     </section>
   );

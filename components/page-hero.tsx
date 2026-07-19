@@ -1,7 +1,11 @@
-import type { SignalTone } from "@/content/types";
+import { SpatialHero } from "@/components/spatial/spatial-hero";
+import { spatialScenes } from "@/content/spatial-scenes";
+import type { SignalTone, SpatialSceneKey } from "@/content/types";
+
+type LegacyPageEyebrow = "Curriculum" | "Schools" | "Partners" | "Impact" | "About" | "FAQ" | "Contact";
 
 type PageHeroProps = {
-  eyebrow: string;
+  eyebrow: LegacyPageEyebrow;
   title: string;
   body: string;
   accent?: string;
@@ -10,22 +14,18 @@ type PageHeroProps = {
   markLabel?: string;
 };
 
-export function PageHero({ eyebrow, title, body, accent, tone, mark, markLabel }: PageHeroProps) {
-  return (
-    <header className="page-intro" data-page-tone={tone}>
-      <div className="site-shell page-intro__grid">
-        <div className="page-intro__copy">
-          <p className="eyebrow">{eyebrow}</p>
-          <h1>{title}</h1>
-          <p className="page-intro__description">{body}</p>
-          {accent ? <p className="page-intro__status">{accent}</p> : null}
-        </div>
-        <div className="page-intro__signal" data-tone={tone} aria-hidden={markLabel ? undefined : true}>
-          <span className="page-intro__mark" aria-hidden={markLabel ? true : undefined}>{mark}</span>
-          <span className="page-intro__orbit" aria-hidden={markLabel ? true : undefined} />
-          {markLabel ? <span className="page-intro__mark-label">{markLabel}</span> : null}
-        </div>
-      </div>
-    </header>
-  );
+const sceneByEyebrow = {
+  Curriculum: "curriculum",
+  Schools: "schools",
+  Partners: "partners",
+  Impact: "impact",
+  About: "about",
+  FAQ: "faq",
+  Contact: "contact",
+} satisfies Record<LegacyPageEyebrow, SpatialSceneKey>;
+
+export function PageHero({ eyebrow, title, body, accent }: PageHeroProps) {
+  const scene = spatialScenes[sceneByEyebrow[eyebrow]];
+
+  return <SpatialHero eyebrow={eyebrow} title={title} body={body} status={accent} scene={scene} />;
 }
