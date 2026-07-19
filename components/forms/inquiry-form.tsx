@@ -118,6 +118,9 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
   });
   const successRef = useRef<HTMLDivElement>(null);
   const errors = state.status === "success" ? {} : state.fieldErrors;
+  const summaryErrors = focusOrder.flatMap((field) =>
+    errors[field] ? [[field, errors[field]] as const] : [],
+  );
 
   const update = <Key extends keyof Values>(key: Key, value: Values[Key]) =>
     setValues((current) => ({ ...current, [key]: value }));
@@ -160,7 +163,9 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
 
       const fieldErrors = result.fieldErrors ?? {};
       const formError =
-        typeof result.formError === "string"
+        Object.keys(fieldErrors).length > 0
+          ? ""
+          : typeof result.formError === "string"
           ? result.formError
           : "We could not submit this inquiry. Your answers are still here; please try again.";
       setState({ status: "idle", fieldErrors, formError });
@@ -188,10 +193,19 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
 
   return (
     <form aria-label={definition.accessibleName} className="inquiry-form" onSubmit={submit}>
-      {state.formError ? (
+      {state.formError || summaryErrors.length ? (
         <div className="inquiry-summary" role="alert">
           <strong>Check this inquiry</strong>
-          <p>{state.formError}</p>
+          {state.formError ? <p>{state.formError}</p> : null}
+          {summaryErrors.length ? (
+            <ul>
+              {summaryErrors.map(([field, error]) => (
+                <li key={field}>
+                  <a href={`#${id(field)}`}>{error}</a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       ) : null}
       <div className="inquiry-form__row">
@@ -202,6 +216,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
           <Input
             id={id("name")}
             required
+            minLength={2}
             maxLength={120}
             autoComplete="name"
             value={values.name}
@@ -222,6 +237,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
           <Input
             id={id("role")}
             required
+            minLength={2}
             maxLength={120}
             autoComplete="organization-title"
             value={values.role}
@@ -265,6 +281,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
           <Input
             id={id("organization")}
             required={definition.organizationRequired}
+            minLength={definition.organizationRequired ? 2 : undefined}
             maxLength={180}
             autoComplete="organization"
             value={values.organization}
@@ -336,7 +353,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
             const checkboxId = `${id("gradeBands")}-${index}`;
 
             return (
-              <div className="inquiry-option" key={value}>
+              <label className="inquiry-option" key={value}>
                 <Checkbox
                   id={checkboxId}
                   data-inquiry-field="gradeBands"
@@ -354,7 +371,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
                   }
                 />
                 <span id={`${checkboxId}-label`}>{label}</span>
-              </div>
+              </label>
             );
           })}
           {errors.gradeBands ? (
@@ -397,7 +414,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
         />
       </div>
       <div className="inquiry-actions">
-        <div className="inquiry-option">
+        <label className="inquiry-option">
           <Checkbox
             id={id("consent")}
             required
@@ -409,7 +426,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
             aria-describedby={describedBy("consent")}
           />
           <span id={`${id("consent")}-label`}>You may use these details to respond to this inquiry.</span>
-        </div>
+        </label>
         {errors.consent ? (
           <p className="inquiry-error" id={errorId("consent")}>
             {errors.consent}

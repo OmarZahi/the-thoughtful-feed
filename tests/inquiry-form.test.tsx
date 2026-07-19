@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { InquiryForm } from "../components/forms/inquiry-form";
@@ -13,7 +13,7 @@ async function fillPartner() {
   await user.type(screen.getByLabelText("Organization"), "Example Foundation");
   await user.click(screen.getByRole("combobox", { name: "Support interest" }));
   await user.click(screen.getByRole("option", { name: "Funding" }));
-  await user.click(screen.getByLabelText("You may use these details to respond to this inquiry."));
+  await user.click(screen.getByRole("checkbox", { name: "You may use these details to respond to this inquiry." }));
   return user;
 }
 
@@ -25,7 +25,7 @@ async function fillSchool() {
   await user.type(screen.getByLabelText("School or district"), "Example School");
   await user.click(screen.getByRole("combobox", { name: "Area of interest" }));
   await user.click(screen.getByRole("option", { name: "Founding-school pilot" }));
-  await user.click(screen.getByLabelText("You may use these details to respond to this inquiry."));
+  await user.click(screen.getByRole("checkbox", { name: "You may use these details to respond to this inquiry." }));
   return user;
 }
 
@@ -50,9 +50,26 @@ describe("InquiryForm", () => {
     await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
     await waitFor(() => expect(screen.getByLabelText("Work email")).toHaveFocus());
     expect(screen.getByLabelText("Full name")).toHaveValue("Jordan Lee");
-    const error = screen.getByText("Enter a valid work email address.");
+    const error = screen.getByText("Enter a valid work email address.", { selector: "p" });
     expect(error).toHaveAttribute("id", "partner-inquiry-email-error");
     expect(screen.getByLabelText("Work email")).toHaveAttribute("aria-describedby", error.id);
+  });
+
+  it("summarizes multiple server field errors as linked list items without a generic form error", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { name: "Enter your full name.", email: "Enter a valid work email address." } }, { status: 400 })));
+    render(<InquiryForm kind="partner" />);
+    const user = await fillPartner();
+    await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(screen.getByLabelText("Full name")).toHaveFocus();
+    expect(alert).toHaveTextContent("Enter your full name.");
+    expect(alert).toHaveTextContent("Enter a valid work email address.");
+    expect(alert).not.toHaveTextContent("We could not submit this inquiry");
+    expect(within(alert).getByRole("list")).toBeVisible();
+    expect(within(alert).getByRole("link", { name: "Enter your full name." })).toHaveAttribute("href", "#partner-inquiry-name");
+    expect(within(alert).getByRole("link", { name: "Enter a valid work email address." })).toHaveAttribute("href", "#partner-inquiry-email");
+    expect(screen.getByLabelText("Full name")).toHaveValue("Jordan Lee");
   });
 
   it("retains values and shows a generic alert for malformed server field errors", async () => {
@@ -116,6 +133,30 @@ describe("InquiryForm", () => {
     expect(screen.getByRole("checkbox", { name: "Grades 4–5" })).toBeVisible();
     rerender(<InquiryForm kind="partner" />);
     expect(screen.queryByRole("checkbox", { name: "Grades 4–5" })).not.toBeInTheDocument();
+  });
+
+  it("makes grade-band and consent text clickable once through semantic labels", async () => {
+    render(<InquiryForm kind="school" />);
+    const user = userEvent.setup();
+    const gradeBand = screen.getByRole("checkbox", { name: "Grades 4–5" });
+    const consent = screen.getByRole("checkbox", { name: "You may use these details to respond to this inquiry." });
+
+    expect(screen.getByText("Grades 4–5").closest("label")).not.toBeNull();
+    expect(screen.getByText("You may use these details to respond to this inquiry.").closest("label")).not.toBeNull();
+    await user.click(screen.getByText("Grades 4–5"));
+    await user.click(screen.getByText("You may use these details to respond to this inquiry."));
+    expect(gradeBand).toBeChecked();
+    expect(consent).toBeChecked();
+  });
+
+  it("matches server minimum lengths on required name, role, and organization inputs", () => {
+    const { rerender } = render(<InquiryForm kind="partner" />);
+    expect(screen.getByLabelText("Full name")).toHaveAttribute("minlength", "2");
+    expect(screen.getByLabelText("Professional role")).toHaveAttribute("minlength", "2");
+    expect(screen.getByLabelText("Organization")).toHaveAttribute("minlength", "2");
+
+    rerender(<InquiryForm kind="collaborator" />);
+    expect(screen.getByLabelText("Organization, if applicable")).not.toHaveAttribute("minlength");
   });
 
   it("keeps the honeypot hidden and out of keyboard navigation", () => {

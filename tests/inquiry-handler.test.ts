@@ -51,6 +51,31 @@ describe("inquiry handler", () => {
     expect(repo.setNotificationStatus).toHaveBeenCalledWith(expect.any(String), "failed");
   });
 
+  it("returns stored success and records failed when notification exceeds its timeout", async () => {
+    const repo = repository();
+    const notify = vi.fn((_record: StoredInquiry, signal?: AbortSignal) => new Promise<never>((_resolve, reject) => {
+      signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+    }));
+    const handle = createInquiryHandler({
+      repository: repo,
+      notify,
+      now: () => now,
+      isOriginAllowed: () => true,
+      notificationTimeoutMs: 0,
+    });
+
+    let guard: ReturnType<typeof setTimeout>;
+    const deadline = new Promise<never>((_resolve, reject) => {
+      guard = setTimeout(() => reject(new Error("notification withheld the stored success")), 100);
+    });
+    const response = await Promise.race([handle(request(payload)), deadline]);
+    clearTimeout(guard!);
+
+    expect(response.status).toBe(201);
+    expect(notify).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ aborted: true }));
+    expect(repo.setNotificationStatus).toHaveBeenCalledWith(expect.any(String), "failed");
+  });
+
   it("returns 503 and never notifies when storage fails", async () => {
     const notify = vi.fn(async () => "sent" as const);
     const response = await createInquiryHandler({ repository: repository({ createIfAllowed: vi.fn(async () => { throw new Error("database unavailable"); }) }), notify, now: () => now, isOriginAllowed: () => true })(request(payload));

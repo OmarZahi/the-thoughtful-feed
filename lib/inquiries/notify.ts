@@ -1,7 +1,8 @@
 import { Resend } from "resend";
 import type { NotificationResult, StoredInquiry } from "./types";
 
-export async function notifyInquiry(record: StoredInquiry): Promise<NotificationResult> {
+export async function notifyInquiry(record: StoredInquiry, signal: AbortSignal): Promise<NotificationResult> {
+  if (signal.aborted) throw signal.reason;
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.INQUIRY_FROM_EMAIL;
   if (!apiKey || !from) return "not_configured";

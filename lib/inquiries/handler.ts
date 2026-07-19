@@ -4,13 +4,35 @@ import { validateInquiry } from "./validation";
 
 type Dependencies = {
   repository: InquiryRepository | (() => InquiryRepository);
-  notify: (record: StoredInquiry) => Promise<NotificationResult>;
+  notify: (record: StoredInquiry, signal: AbortSignal) => Promise<NotificationResult>;
   now?: () => number;
   isOriginAllowed?: (request: Request) => boolean;
   maxBytes?: number;
+  notificationTimeoutMs?: number;
 };
 
 const success = { message: "Your inquiry is safely received. We’ll be in touch." };
+
+async function notifyWithTimeout(
+  notify: Dependencies["notify"],
+  record: StoredInquiry,
+  timeoutMs: number,
+): Promise<NotificationResult> {
+  const controller = new AbortController();
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const timedNotification = new Promise<never>((_resolve, reject) => {
+    timeout = setTimeout(() => {
+      controller.abort();
+      reject(new Error("Inquiry notification timed out."));
+    }, timeoutMs);
+  });
+
+  try {
+    return await Promise.race([notify(record, controller.signal), timedNotification]);
+  } finally {
+    if (timeout !== undefined) clearTimeout(timeout);
+  }
+}
 
 async function readBody(request: Request, maxBytes: number): Promise<string | null> {
   if (!request.body) return "";
@@ -52,6 +74,7 @@ export function createInquiryHandler({
   now = Date.now,
   isOriginAllowed = sameOrigin,
   maxBytes = 32_768,
+  notificationTimeoutMs = 5_000,
 }: Dependencies) {
   return async function handle(request: Request) {
     if (!isOriginAllowed(request)) {
@@ -100,7 +123,7 @@ export function createInquiryHandler({
     }
 
     try {
-      const status = await notify(stored);
+      const status = await notifyWithTimeout(notify, stored, notificationTimeoutMs);
       try { await activeRepository.setNotificationStatus(stored.id, status); } catch { /* The stored inquiry remains authoritative. */ }
     } catch {
       try { await activeRepository.setNotificationStatus(stored.id, "failed"); } catch { /* The stored inquiry remains authoritative. */ }
