@@ -137,6 +137,12 @@ test("server-renders the partner support network", async () => {
   }
   assert.match(html, /id="inquiry"/);
   assert.match(html, /href="\/contact#partner"/);
+  assert.ok(
+    html.includes(
+      "We will keep 5 pilot schools and 500 students labeled as first-year targets, not achieved impact.",
+    ),
+    "expected partner target figures to be explicitly labelled as first-year targets, not achieved impact",
+  );
 });
 
 test("server-renders the impact evidence radar with targets confined to their labelled region", async () => {

@@ -212,6 +212,11 @@ describe("public routes", () => {
     for (const commitment of ["Targets stay targets", "Evidence before claims", "Student privacy"]) {
       expect(screen.getByText(commitment)).toBeVisible();
     }
+    expect(
+      screen.getByText(
+        "We will keep 5 pilot schools and 500 students labeled as first-year targets, not achieved impact.",
+      ),
+    ).toBeVisible();
     for (const stage of ["Build", "Deliver", "Learn", "Improve"]) {
       expect(screen.getByText(stage)).toBeVisible();
     }

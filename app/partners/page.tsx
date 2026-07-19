@@ -15,7 +15,7 @@ const partnershipTypes = [
 ] as const;
 
 const commitments = [
-  ["Targets stay targets", "We will not present 5 pilot schools or 500 students as achieved impact."],
+  ["Targets stay targets", "We will keep 5 pilot schools and 500 students labeled as first-year targets, not achieved impact."],
   ["Evidence before claims", "Findings will be published only after responsible evaluation and analysis."],
   ["Student privacy", "The public site does not collect student responses, profiles, or social-media information."],
 ] as const;
