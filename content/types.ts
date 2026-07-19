@@ -25,3 +25,24 @@ export type Capability = {
   summary: string;
   examples: Record<GradeBand, string>;
 };
+
+export type SpatialSceneKey =
+  | "attention" | "curriculum" | "schools" | "partners"
+  | "impact" | "about" | "faq" | "contact";
+
+export type SpatialNode = {
+  id: string;
+  index: string;
+  label: string;
+  tone: SignalTone;
+  x: number;
+  y: number;
+  statusKind?: StatusKind;
+};
+
+export type SpatialScene = {
+  key: SpatialSceneKey;
+  label: string;
+  centerMark: string;
+  nodes: readonly SpatialNode[];
+};

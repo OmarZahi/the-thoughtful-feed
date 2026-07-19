@@ -468,6 +468,131 @@
   50% { transform: translate3d(0, -6px, 0) rotate(2deg); }
 }
 
+.orbit-field {
+  position: relative;
+  width: min(100%, 38rem);
+  aspect-ratio: 1;
+  margin: 0;
+  overflow: hidden;
+}
+
+.orbit-field__rings,
+.orbit-field__nodes {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.orbit-field__rings {
+  pointer-events: none;
+}
+
+.orbit-field__ring {
+  position: absolute;
+  inset: 8%;
+  display: block;
+  margin: auto;
+  border: 1px solid var(--spatial-orbit);
+  border-radius: 50%;
+  animation: orbit-drift 12s ease-in-out infinite;
+}
+
+.orbit-field__ring:nth-child(2) {
+  inset: 22%;
+  animation-delay: -4s;
+  animation-duration: 13s;
+}
+
+.orbit-field__ring:nth-child(3) {
+  inset: 36%;
+  animation-delay: -8s;
+  animation-duration: 14s;
+}
+
+.orbit-field__center {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 1;
+  display: grid;
+  width: 3.5rem;
+  min-height: 3.5rem;
+  place-items: center;
+  border: 1px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  translate: -50% -50%;
+}
+
+.orbit-field__nodes {
+  list-style: none;
+}
+
+.signal-node {
+  position: absolute;
+  inset: var(--node-y) auto auto var(--node-x);
+  z-index: 2;
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--foreground);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1;
+  white-space: nowrap;
+  translate: -50% -50%;
+  animation: orbit-drift 12s ease-in-out infinite;
+}
+
+.signal-node:nth-child(2) {
+  animation-delay: -3s;
+  animation-duration: 13s;
+}
+
+.signal-node:nth-child(3) {
+  animation-delay: -6s;
+  animation-duration: 14s;
+}
+
+.signal-node:nth-child(4) {
+  animation-delay: -9s;
+  animation-duration: 13s;
+}
+
+.signal-node__index {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.signal-node__label {
+  font-weight: 700;
+}
+
+.spatial-band {
+  border-block-end: 1px solid var(--foreground);
+  padding-block: 4.5rem;
+}
+
+@media (max-width: 767px) {
+  .orbit-field {
+    width: min(100%, calc(100vw - 2rem));
+  }
+
+  .signal-node {
+    min-height: 2.75rem;
+    padding-inline: 0.625rem;
+    font-size: 0.8rem;
+  }
+}
+
 .signal-procession {
   border-block-end: 1px solid var(--foreground);
 }
