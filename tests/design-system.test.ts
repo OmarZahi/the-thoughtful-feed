@@ -111,16 +111,32 @@ function inquiryCssRules(css: string) {
 }
 
 function isPaintOrEffectProperty(property: string) {
-  return /^(?:color|background(?:-color|-image)?|border(?:-.+)?|outline(?:-color)?|text-decoration(?:-color)?|column-rule(?:-color)?|fill|stroke|accent-color|caret-color|opacity|(?:box|text)-shadow|filter|backdrop-filter)$/.test(property);
+  return /^(?:color|background(?:-color|-image)?|border(?:-.+)?|outline(?:-color)?|text-decoration-color|column-rule(?:-color)?|fill|stroke|accent-color|caret-color|opacity|(?:box|text)-shadow|filter|backdrop-filter)$/.test(property);
+}
+
+function isAllowedPaintValue(property: string, value: string, approvedVariables: Set<string>) {
+  const colorReference = "(?:currentColor|inherit|var\\((--[\\w-]+)\\))";
+  const directReference = new RegExp(`^${colorReference}$`, "i");
+  const borderValue = new RegExp(`^(?:0|(?:1px|2px)\\s+(?:solid|dashed)\\s+${colorReference})$`, "i");
+
+  if (directReference.test(value)) {
+    return [...value.matchAll(/var\(\s*(--[\w-]+)/g)].every((match) => approvedVariables.has(match[1]));
+  }
+  if (property.startsWith("border") || property.startsWith("outline") || property.startsWith("column-rule")) {
+    if (!borderValue.test(value) && value !== "none") return false;
+  } else if (value !== "none" && value !== "0") {
+    return false;
+  }
+
+  return [...value.matchAll(/var\(\s*(--[\w-]+)/g)].every((match) => approvedVariables.has(match[1]));
 }
 
 function assertInquiryRuleSafety(rules: InquiryRule[]) {
   const approvedVariables = new Set(["--background", "--foreground", "--muted", "--muted-foreground", "--border", "--input", "--ring"]);
-  const namedChromaticColors = /\b(?:aliceblue|antiquewhite|aqua|aquamarine|azure|beige|bisque|blue|brown|coral|crimson|cyan|fuchsia|gold|goldenrod|green|indigo|lime|magenta|maroon|navy|olive|orange|orchid|peru|pink|plum|purple|red|rebeccapurple|salmon|sienna|silver|skyblue|tan|teal|tomato|turquoise|violet|white|yellow)\b/i;
 
   for (const { rule, ancestorRules, ancestorAtRules } of rules) {
     const selectorContext = [rule, ...ancestorRules].map((candidate) => candidate.selector).join(" ");
-    if (/(?:\.dark\b|:is\(\.dark|:where\(\.dark|data-theme\s*=\s*["']dark)/i.test(selectorContext)) {
+    if (/(?:\.dark\b|:is\(\.dark|:where\(\.dark|\[data-theme\s*=\s*(?:["']?dark["']?)\])/i.test(selectorContext)) {
       throw new Error(`dark-qualified inquiry selector: ${selectorContext}`);
     }
     if (ancestorAtRules.some((atRule) => /(?:prefers-color-scheme|color-scheme)\s*:\s*dark/i.test(atRule.params))) {
@@ -138,16 +154,11 @@ function assertInquiryRuleSafety(rules: InquiryRule[]) {
       if (/^(?:filter|backdrop-filter|box-shadow|text-shadow)$/.test(property)) {
         throw new Error(`forbidden inquiry visual property: ${property}`);
       }
-      if (/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|transparent|color-mix|rgba?\(|hsla?\(|oklch\(/i.test(value)) {
-        throw new Error(`forbidden inquiry visual value: ${property}: ${value}`);
-      }
-      if (/#[\da-f]{3,8}\b/i.test(value) || namedChromaticColors.test(value)) {
-        throw new Error(`chromatic inquiry color: ${property}: ${value}`);
-      }
-      for (const variable of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
-        if (!approvedVariables.has(variable[1])) {
-          throw new Error(`unapproved inquiry variable: ${property}: ${value}`);
+      if (!isAllowedPaintValue(property, value, approvedVariables)) {
+        if (/var\(/i.test(value)) {
+          throw new Error(`unapproved inquiry variable or structural syntax: ${property}: ${value}`);
         }
+        throw new Error(`unapproved inquiry paint value: ${property}: ${value}`);
       }
     });
   }
@@ -545,8 +556,10 @@ describe("civic grid design guard", () => {
       ["nested rule", ".inquiry-shell { & .child { opacity: .5; } }"],
       ["duplicate selector", ".inquiry-form { border: 1px solid currentColor; } .inquiry-form { opacity: .5; }"],
       ["dark at-rule", "@media (prefers-color-scheme: dark) { .inquiry-form { color: currentColor; } }"],
+      ["unquoted dark theme", "[data-theme=dark] .inquiry-form { color: currentColor; }"],
       ["dark color scheme", ".inquiry-form { color-scheme: dark; }"],
       ["literal gradient", ".inquiry-form { background-image: linear-gradient(red, blue); }"],
+      ["repeating conic gradient", ".inquiry-form { background-image: repeating-conic-gradient(red, blue); }"],
       ["gradient variable", ".inquiry-form { background-image: var(--gradient); }"],
       ["shadow", ".inquiry-form { box-shadow: 0 0 1px currentColor; }"],
       ["text shadow", ".inquiry-form { text-shadow: 0 0 1px currentColor; }"],
@@ -555,6 +568,12 @@ describe("civic grid design guard", () => {
       ["alpha color", ".inquiry-form { color: #17171380; }"],
       ["accent color", ".inquiry-form { accent-color: red; }"],
       ["caret color", ".inquiry-form { caret-color: rebeccapurple; }"],
+      ["unlisted named hue", ".inquiry-form { color: chartreuse; }"],
+      ["alternate named hue", ".inquiry-form { border-color: darkorange; }"],
+      ["modern lab color", ".inquiry-form { color: lab(60% 20 30); }"],
+      ["display p3 alpha color", ".inquiry-form { color: color(display-p3 1 0 0 / .5); }"],
+      ["raw black", ".inquiry-form { color: black; }"],
+      ["raw gray", ".inquiry-form { border-color: gray; }"],
       ["unapproved variable", ".inquiry-form { border-color: var(--signal-violet); }"],
     ] as const) {
       expect(() => assertInquiryRuleSafety(inquiryCssRules(css)), name).toThrow();
@@ -571,7 +590,7 @@ describe("civic grid design guard", () => {
 
     expect(rules).toHaveLength(1);
     expect(() => assertInquiryRuleSafety(rules)).not.toThrow();
-    expect(() => assertInquiryRuleSafety(inquiryCssRules(".inquiry-form { color: var(--foreground); background: var(--background); border: 1px solid currentColor; }"))).not.toThrow();
+    expect(() => assertInquiryRuleSafety(inquiryCssRules(".inquiry-form { color: var(--foreground); background: var(--background); border: 1px solid currentColor; outline-color: inherit; }"))).not.toThrow();
   });
 
   it("keeps inquiry controls inside the Base UI Spatial Signal system", () => {
