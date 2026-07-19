@@ -13,7 +13,10 @@ function escapeRegExp(value: string) {
 }
 
 function cssRuleBlock(css: string, selector: string) {
-  const start = css.indexOf(selector);
+  let start = css.indexOf(selector);
+  while (start >= 0 && /[-\w]/.test(css[start + selector.length] ?? "")) {
+    start = css.indexOf(selector, start + 1);
+  }
   expect(start, selector).toBeGreaterThanOrEqual(0);
   const open = css.indexOf("{", start);
   let depth = 0;
@@ -25,6 +28,56 @@ function cssRuleBlock(css: string, selector: string) {
   }
 
   throw new Error(`Unclosed CSS block: ${selector}`);
+}
+
+function cssRuleBlocks(css: string, selector: string) {
+  const blocks: string[] = [];
+  let cursor = 0;
+
+  while (cursor < css.length) {
+    const start = css.indexOf(selector, cursor);
+    if (start < 0) break;
+    const open = css.indexOf("{", start);
+    let depth = 0;
+
+    for (let index = open; index < css.length; index += 1) {
+      if (css[index] === "{") depth += 1;
+      if (css[index] === "}") depth -= 1;
+      if (depth === 0) {
+        blocks.push(css.slice(open + 1, index));
+        cursor = index + 1;
+        break;
+      }
+    }
+  }
+
+  return blocks;
+}
+
+function classTokens(componentSource: string) {
+  return [...componentSource.matchAll(/(?:className\s*=\s*|cn\(\s*)"([^"]+)"/g)]
+    .flatMap((match) => match[1].split(/\s+/))
+    .filter(Boolean);
+}
+
+function classBase(token: string) {
+  return token.split(":").at(-1) ?? token;
+}
+
+function functionSource(componentSource: string, name: string) {
+  const start = componentSource.indexOf(`function ${name}`);
+  expect(start, name).toBeGreaterThanOrEqual(0);
+  const next = componentSource.indexOf("\nfunction ", start + 1);
+
+  return componentSource.slice(start, next < 0 ? undefined : next);
+}
+
+function expectDeclarations(css: string, selector: string, declarations: string[]) {
+  const block = cssRuleBlock(css, selector);
+
+  for (const declaration of declarations) {
+    expect(block, selector).toContain(declaration);
+  }
 }
 
 function sourceTree(path: string): string {
@@ -419,7 +472,9 @@ describe("civic grid design guard", () => {
     expect(controls.input).toContain('from "@base-ui/react/input"');
     expect(controls.select).toContain('from "@base-ui/react/select"');
     expect(controls.checkbox).toContain('from "@base-ui/react/checkbox"');
+    expect(controls.textarea).toMatch(/<textarea\s/);
     expect(controls.textarea).toContain('React.ComponentProps<"textarea">');
+    expect(controls.textarea).not.toMatch(/@base-ui\/react/);
     expect(controls.input).toMatch(/h-11[^"\n]*rounded-\[2px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*px-3/);
     expect(controls.textarea).toMatch(/min-h-36[^"\n]*rounded-\[2px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*px-3[^"\n]*py-2/);
     expect(controls.select).toMatch(/h-11[^"\n]*w-full[^"\n]*rounded-\[2px\][^"\n]*border-foreground[^"\n]*bg-background[^"\n]*px-3/);
@@ -430,39 +485,105 @@ describe("civic grid design guard", () => {
       expect(control).toMatch(/focus-visible:ring-2/);
     }
 
+    for (const [name, control] of Object.entries(controls)) {
+      const tokens = classTokens(control);
+      const radiusTokens = tokens.filter((token) => /(?:^|:)rounded(?:-|$)/.test(token));
+      const approvedColorTokens = new Set([
+        "bg-background",
+        "bg-border",
+        "bg-foreground",
+        "bg-muted",
+        "text-background",
+        "text-foreground",
+        "text-muted-foreground",
+        "text-current",
+        "border-foreground",
+        "border-muted-foreground",
+        "ring-ring",
+      ]);
+      const nonColorTokens = new Set(["text-xs", "text-sm", "text-base", "text-left", "border-0", "border-dashed", "ring-2"]);
+
+      expect(radiusTokens, name).not.toHaveLength(0);
+      for (const token of radiusTokens) {
+        expect(["rounded-[1px]", "rounded-[2px]"], `${name}: ${token}`).toContain(classBase(token));
+      }
+      for (const token of tokens) {
+        const base = classBase(token);
+
+        expect(token.split(":").includes("dark"), `${name}: ${token}`).toBe(false);
+        expect(base, `${name}: ${token}`).not.toMatch(/^(?:bg-(?:gradient|linear|radial|conic)-|(?:from|via|to)-|(?:bg|text|border|ring)-\[|(?:bg|text|border|ring)-[^/]+\/|(?:filter|backdrop|shadow|drop-shadow|blur|brightness|glow))/);
+        expect(base, `${name}: ${token}`).not.toMatch(/^(?:bg|text|border|ring)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|signal|accent|primary|secondary|destructive)(?:-|\/|$)/);
+        if (/^(?:bg|text|border|ring)-/.test(base) && !nonColorTokens.has(base)) {
+          expect(approvedColorTokens, `${name}: ${token}`).toContain(base);
+        }
+        if (base.startsWith("duration-")) {
+          expect(base, `${name}: ${token}`).toBe("duration-150");
+        }
+      }
+    }
+
+    const selectTrigger = functionSource(controls.select, "SelectTrigger");
+    const selectItem = functionSource(controls.select, "SelectItem");
+    for (const [name, control, state] of [
+      ["input", controls.input, "disabled"],
+      ["textarea", controls.textarea, "disabled"],
+      ["checkbox", controls.checkbox, "disabled"],
+      ["select trigger", selectTrigger, "disabled"],
+      ["select item", selectItem, "data-disabled"],
+    ] as const) {
+      expect(control, name).toContain(`${state}:bg-muted`);
+      expect(control, name).toContain(`${state}:text-muted-foreground`);
+      expect(control, name).toContain(`${state}:border-muted-foreground`);
+      expect(control, name).toContain(`${state}:border-dashed`);
+    }
+    expect(controls.input).not.toContain("disabled:pointer-events-none");
+
     expect(controlSource).not.toMatch(/shadow-|backdrop-|cn-menu-translucent|rounded-(?:xs|sm|md|lg|xl|2xl|3xl|full)|rounded-\[(?![012]px\])/);
     expect(controlSource).not.toMatch(/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|transparent|color-mix|rgba\(|hsla\(|oklch\(|(?:^|[\s"':])(?:[a-z-]+:)*opacity-(?!100\b)\d+|(?:bg|text|border|ring)-[\w-]+\/(?:\d+|\[)/);
     expect(controlSource).not.toMatch(/(?:filter|blur-|brightness-|drop-shadow|glow|shadow|backdrop)|(?:bg|text|border|ring)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|signal|accent|primary|secondary|destructive)(?:-|\/|\b)|(?:^|\s)dark:/);
     expect(controlSource).not.toMatch(/duration-(?!(?:150)\b)\d+|\b(?:[2-9]\d\d|[1-9]\d{3,})ms\b|transition-(?:all|opacity|transform)|(?:animate|slide|zoom|fade|translate)-/);
     expect(applicationSource).not.toMatch(/@radix-ui|from ["']radix-ui["']|components\/ui\/card/i);
-    expect(inquiryCss).not.toMatch(/\.inquiry[^{}]*\{[^{}]*(?:linear-gradient|radial-gradient|conic-gradient|repeating-linear-gradient|repeating-radial-gradient|box-shadow|filter|backdrop-filter|color-mix|rgba\(|hsla\(|oklch\(|transparent)/s);
-    for (const selector of [
-      ".inquiry-chapter",
-      ".inquiry-layout",
-      ".inquiry-layout__intro",
-      ".inquiry-form",
-      ".inquiry-form__row",
-      ".inquiry-field",
-      ".inquiry-field + .inquiry-field",
-      ".inquiry-field--wide",
-      ".inquiry-label",
-      ".inquiry-help, .inquiry-count",
-      ".inquiry-error",
-      ".inquiry-options",
-      ".inquiry-option",
-      '.inquiry-form [data-slot="input"], .inquiry-form [data-slot="select-trigger"]',
-      ".inquiry-privacy",
-      ".inquiry-honeypot",
-      ".inquiry-actions",
-      ".inquiry-summary",
-      ".inquiry-success",
-      ".inquiry-actions button",
-    ]) {
-      expect(inquiryCss).toContain(selector);
+    const desktopRules = {
+      ".inquiry-chapter": ["scroll-margin-top: 6rem;"],
+      ".inquiry-layout": ["display: grid;", "grid-template-columns: repeat(12, minmax(0, 1fr));", "gap: 2rem;"],
+      ".inquiry-layout__intro": ["grid-column: span 4;"],
+      ".inquiry-form": ["grid-column: 6 / -1;", "display: grid;", "gap: 0;", "border-block: 1px solid currentColor;"],
+      ".inquiry-form__row": ["display: grid;", "grid-template-columns: repeat(2, minmax(0, 1fr));", "border-bottom: 1px solid currentColor;"],
+      ".inquiry-field": ["display: grid;", "align-content: start;", "gap: .5rem;", "min-width: 0;", "padding: 1rem;"],
+      ".inquiry-field + .inquiry-field": ["border-left: 1px solid currentColor;"],
+      ".inquiry-field--wide": ["grid-column: 1 / -1;"],
+      ".inquiry-label": ["font-size: .75rem;", "font-weight: 700;", "letter-spacing: .06em;", "text-transform: uppercase;"],
+      ".inquiry-help, .inquiry-count": ["font-size: .8125rem;", "line-height: 1.4;"],
+      ".inquiry-error": ["color: currentColor;", "font-weight: 700;", "text-decoration: underline;", "text-decoration-thickness: 2px;"],
+      ".inquiry-options": ["display: grid;", "gap: .625rem;", "border: 0;", "padding: 0;"],
+      ".inquiry-option": ["display: flex;", "min-height: 44px;", "align-items: center;", "gap: .75rem;"],
+      '.inquiry-form [data-slot="input"], .inquiry-form [data-slot="select-trigger"]': ["min-height: 44px;"],
+      ".inquiry-privacy": ["display: grid;", "gap: .5rem;", "padding: 1rem;", "border-bottom: 1px solid currentColor;"],
+      ".inquiry-honeypot": ["position: absolute;", "left: -10000px;", "width: 1px;", "height: 1px;", "overflow: hidden;"],
+      ".inquiry-actions": ["display: flex;", "align-items: center;", "justify-content: space-between;", "gap: 1rem;", "padding: 1rem;"],
+      ".inquiry-summary": ["border: 2px solid currentColor;", "padding: 1rem;"],
+      ".inquiry-success": ["grid-column: 6 / -1;", "border-block: 2px solid currentColor;", "padding: 2rem 0;"],
+    };
+    for (const [selector, declarations] of Object.entries(desktopRules)) {
+      expectDeclarations(inquiryCss, selector, declarations);
     }
-    expect(inquiryCss).toMatch(/\.inquiry-form \{[^}]*grid-column: 6 \/ -1;[^}]*border-block: 1px solid currentColor;/);
-    expect(inquiryCss).toMatch(/\.inquiry-option \{[^}]*min-height: 44px;/);
-    expect(inquiryCss).toMatch(/\.inquiry-form \[data-slot="input"\], .inquiry-form \[data-slot="select-trigger"\] \{[^}]*min-height: 44px;/);
-    expect(inquiryCss).toMatch(/\.inquiry-actions button \{[^}]*min-height: 44px;[^}]*width: 100%;/);
+
+    const inquiryRules = Object.keys(desktopRules).map((selector) => cssRuleBlock(inquiryCss, selector)).join("\n");
+    const mobileCss = cssRuleBlocks(inquiryCss, "@media (max-width: 767px)")
+      .find((block) => block.includes(".inquiry-layout"));
+    expect(mobileCss).toBeDefined();
+    const mobileRules = {
+      ".inquiry-layout": ["grid-template-columns: repeat(4, minmax(0, 1fr));", "gap: 1.5rem;"],
+      ".inquiry-layout__intro, .inquiry-form, .inquiry-success": ["grid-column: 1 / -1;"],
+      ".inquiry-form__row": ["grid-template-columns: 1fr;"],
+      ".inquiry-field + .inquiry-field": ["border-left: 0;", "border-top: 1px solid currentColor;"],
+      ".inquiry-actions": ["align-items: stretch;", "flex-direction: column;"],
+      ".inquiry-actions button": ["min-height: 44px;", "width: 100%;"],
+    };
+    for (const [selector, declarations] of Object.entries(mobileRules)) {
+      expectDeclarations(mobileCss ?? "", selector, declarations);
+    }
+    const mobileInquiryRules = Object.keys(mobileRules).map((selector) => cssRuleBlock(mobileCss ?? "", selector)).join("\n");
+    expect(`${inquiryRules}\n${mobileInquiryRules}`).not.toMatch(/(?:linear|radial|conic|repeating-linear|repeating-radial)-gradient|box-shadow|filter|backdrop-filter|color-mix|rgba\(|hsla\(|oklch\(|transparent|glow|--(?:signal|spatial-haze|destructive|accent|primary|secondary)/);
   });
 });
