@@ -31,10 +31,13 @@ INQUIRY_TO_EMAIL=
 SITE_URL=
 ```
 
-`DATABASE_URL` is read lazily, so static pages can build without a database
-connection. Inquiry email delivery remains disabled until `RESEND_API_KEY`,
-`INQUIRY_FROM_EMAIL`, and `INQUIRY_TO_EMAIL` are configured and
-`INQUIRY_FROM_EMAIL` is a verified Resend sender.
+Configure values according to the feature you enable:
+
+- `DATABASE_URL` is required only to persist and submit inquiries; static builds do not need a database connection.
+- Inquiry email delivery is configured when `RESEND_API_KEY` is set and `INQUIRY_FROM_EMAIL` is a verified Resend sender.
+- `INQUIRY_TO_EMAIL` is optional at runtime; when it is unset, inquiry email is delivered to the approved fallback recipient `zahy@sas.upenn.edu`.
+- Set `INQUIRY_TO_EMAIL=zahy@sas.upenn.edu` explicitly in Vercel even though the fallback exists.
+- `SITE_URL` is optional at runtime because request-origin checks fall back to the request URL, but set it to the canonical production origin in Vercel.
 
 Never submit, store, or use student data in inquiries. The form is for
 professional inquiries only; do not include student names, responses,
@@ -58,8 +61,11 @@ npm run db:migrate
 
 ## Deployment
 
-Deploy the repository as a Vercel Next.js project. Configure `DATABASE_URL`,
-`RESEND_API_KEY`, `INQUIRY_FROM_EMAIL`, `INQUIRY_TO_EMAIL`, and `SITE_URL` in
-the Vercel project settings for every deployment environment that needs the
-feature. Use a verified Resend sender for `INQUIRY_FROM_EMAIL` before enabling
-inquiry email delivery.
+Deploy the repository as a Vercel Next.js project. Configure all exact
+environment names—`DATABASE_URL`, `RESEND_API_KEY`, `INQUIRY_FROM_EMAIL`,
+`INQUIRY_TO_EMAIL`, and `SITE_URL`—in the Vercel project settings for the
+environments that use the corresponding feature. Inquiry submissions require
+`DATABASE_URL`; email delivery requires `RESEND_API_KEY` and a verified
+`INQUIRY_FROM_EMAIL`; and `INQUIRY_TO_EMAIL=zahy@sas.upenn.edu` should be set
+explicitly even though the approved fallback is used when it is omitted. Set
+`SITE_URL` to the canonical production origin for production deployments.

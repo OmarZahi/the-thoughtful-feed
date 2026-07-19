@@ -306,6 +306,19 @@ describe("civic grid design guard", () => {
     expect(source("db/schema.ts")).not.toMatch(/student|ip_address|user_agent|fingerprint|analytics/i);
   });
 
+  it("documents the inquiry environment and recipient delivery contract", () => {
+    const readme = source("README.md");
+
+    for (const name of ["DATABASE_URL", "RESEND_API_KEY", "INQUIRY_FROM_EMAIL", "INQUIRY_TO_EMAIL", "SITE_URL"]) {
+      expect(readme).toContain(name);
+    }
+    expect(readme).toContain("`DATABASE_URL` is required only to persist and submit inquiries; static builds do not need a database connection.");
+    expect(readme).toContain("Inquiry email delivery is configured when `RESEND_API_KEY` is set and `INQUIRY_FROM_EMAIL` is a verified Resend sender.");
+    expect(readme).toContain("`INQUIRY_TO_EMAIL` is optional at runtime; when it is unset, inquiry email is delivered to the approved fallback recipient `zahy@sas.upenn.edu`.");
+    expect(readme).toContain("Set `INQUIRY_TO_EMAIL=zahy@sas.upenn.edu` explicitly in Vercel even though the fallback exists.");
+    expect(readme).toContain("`SITE_URL` is optional at runtime because request-origin checks fall back to the request URL, but set it to the canonical production origin in Vercel.");
+  });
+
   it("runs responsive browser coverage on an isolated deterministic server", () => {
     const config = source("playwright.config.ts");
 
