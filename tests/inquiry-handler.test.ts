@@ -76,6 +76,28 @@ describe("inquiry handler", () => {
     expect(repo.setNotificationStatus).toHaveBeenCalledWith(expect.any(String), "failed");
   });
 
+  it("returns stored success when a notification ignores its abort signal", async () => {
+    const repo = repository();
+    const notify = vi.fn(() => new Promise<never>(() => {}));
+    const handle = createInquiryHandler({
+      repository: repo,
+      notify,
+      now: () => now,
+      isOriginAllowed: () => true,
+      notificationTimeoutMs: 0,
+    });
+
+    let guard: ReturnType<typeof setTimeout>;
+    const deadline = new Promise<never>((_resolve, reject) => {
+      guard = setTimeout(() => reject(new Error("notification withheld the stored success")), 100);
+    });
+    const response = await Promise.race([handle(request(payload)), deadline]);
+    clearTimeout(guard!);
+
+    expect(response.status).toBe(201);
+    expect(repo.setNotificationStatus).toHaveBeenCalledWith(expect.any(String), "failed");
+  });
+
   it("returns 503 and never notifies when storage fails", async () => {
     const notify = vi.fn(async () => "sent" as const);
     const response = await createInquiryHandler({ repository: repository({ createIfAllowed: vi.fn(async () => { throw new Error("database unavailable"); }) }), notify, now: () => now, isOriginAllowed: () => true })(request(payload));

@@ -118,9 +118,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
   });
   const successRef = useRef<HTMLDivElement>(null);
   const errors = state.status === "success" ? {} : state.fieldErrors;
-  const summaryErrors = focusOrder.flatMap((field) =>
-    errors[field] ? [[field, errors[field]] as const] : [],
-  );
+  const summaryErrors = Object.entries(errors) as [InquiryField, string][];
 
   const update = <Key extends keyof Values>(key: Key, value: Values[Key]) =>
     setValues((current) => ({ ...current, [key]: value }));
@@ -201,7 +199,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
             <ul>
               {summaryErrors.map(([field, error]) => (
                 <li key={field}>
-                  <a href={`#${id(field)}`}>{error}</a>
+                  {focusOrder.includes(field) ? <a href={`#${id(field)}`}>{error}</a> : error}
                 </li>
               ))}
             </ul>

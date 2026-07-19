@@ -72,6 +72,19 @@ describe("InquiryForm", () => {
     expect(screen.getByLabelText("Full name")).toHaveValue("Jordan Lee");
   });
 
+  it("keeps a non-control startedAt server error visible without discarding values", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { startedAt: "Please take a moment and submit again." } }, { status: 400 })));
+    render(<InquiryForm kind="partner" />);
+    const user = await fillPartner();
+    await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Please take a moment and submit again.");
+    const listItem = within(alert).getByRole("listitem");
+    expect(within(listItem).queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Full name")).toHaveValue("Jordan Lee");
+  });
+
   it("retains values and shows a generic alert for malformed server field errors", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { name: {} } }, { status: 400 })));
     render(<InquiryForm kind="partner" />);
