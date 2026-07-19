@@ -9,6 +9,12 @@
   --signal-coral: #ff695c;
   --signal-violet: #5146db;
   --signal-mint: #68dcb8;
+  --spatial-haze-violet: color-mix(in oklab, var(--signal-violet) 22%, transparent);
+  --spatial-haze-coral: color-mix(in oklab, var(--signal-coral) 20%, transparent);
+  --spatial-haze-yellow: color-mix(in oklab, var(--signal-yellow) 24%, transparent);
+  --spatial-haze-mint: color-mix(in oklab, var(--signal-mint) 22%, transparent);
+  --spatial-line: color-mix(in oklab, var(--ink) 18%, transparent);
+  --spatial-orbit: color-mix(in oklab, var(--ink) 28%, transparent);
   --background: var(--paper);
   --foreground: var(--ink);
   --card: #fffdf7;
@@ -96,6 +102,20 @@
 [data-tone="violet"] { background: var(--signal-violet); color: #ffffff; }
 [data-tone="paper"] { background: var(--paper); color: var(--ink); }
 [data-tone="ink"] { background: var(--ink); color: #ffffff; }
+
+.spatial-field {
+  isolation: isolate;
+  position: relative;
+}
+
+.spatial-field::before {
+  background: radial-gradient(circle at var(--field-x, 68%) var(--field-y, 42%), var(--field-color) 0, transparent 58%);
+  content: "";
+  inset: -12%;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
 
 [data-tone="ink"],
 [data-tone="violet"],
@@ -422,7 +442,6 @@
 
 .home-hero__orbit--inner {
   width: 72%;
-  animation: signal-breathe 6s ease-in-out infinite;
 }
 
 .home-hero__pause {
@@ -444,11 +463,9 @@
   text-transform: uppercase;
 }
 
-@keyframes signal-breathe {
-  50% {
-    transform: scale(.92) rotate(4deg);
-    border-radius: 44% 56% 52% 48%;
-  }
+@keyframes orbit-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0); }
+  50% { transform: translate3d(0, -6px, 0) rotate(2deg); }
 }
 
 .signal-procession {
@@ -1684,6 +1701,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .orbit-field__ring,
+  .signal-node {
+    animation: none;
+  }
+
   *,
   *::before,
   *::after {

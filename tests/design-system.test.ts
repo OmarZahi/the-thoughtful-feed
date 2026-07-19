@@ -15,6 +15,13 @@ function sourceTree(path: string): string {
     .join("\n");
 }
 
+function tsxSourceTree(path: string): string {
+  return readdirSync(resolve(projectRoot, path), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.tsx$/.test(entry.name))
+    .map((entry) => readFileSync(resolve(entry.parentPath, entry.name), "utf8"))
+    .join("\n");
+}
+
 function hexLuminance(hex: string) {
   const channels = hex.match(/[a-f\d]{2}/gi)?.map((value) => Number.parseInt(value, 16) / 255) ?? [];
   const [red, green, blue] = channels.map((channel) =>
@@ -37,7 +44,7 @@ function hexToken(css: string, token: string) {
 }
 
 describe("civic grid design guard", () => {
-  it("defines the approved Human Signal palette without legacy neural effects", () => {
+  it("defines the approved Spatial Signal palette without legacy neural effects", () => {
     const css = source("app/globals.css");
     const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
     const approvedPalette = {
@@ -52,6 +59,10 @@ describe("civic grid design guard", () => {
     for (const [token, value] of Object.entries(approvedPalette)) {
       expect(css).toContain(`--${token}: ${value};`);
     }
+    expect(css).toContain("--spatial-haze-violet:");
+    expect(css).toContain("--spatial-haze-coral:");
+    expect(css).toContain("--spatial-haze-yellow:");
+    expect(css).toContain("--spatial-haze-mint:");
     expect(applicationSource).not.toMatch(/canvas|neural|@radix-ui|components\/ui\/card/i);
   });
 
@@ -180,21 +191,25 @@ describe("civic grid design guard", () => {
     );
   });
 
-  it("uses one ambient signal motion and disables it for reduced motion", () => {
+  it("uses radial ambient fields and an orbit drift animation with reduced-motion support", () => {
     const css = source("app/globals.css");
 
-    expect(css).toContain("@keyframes signal-breathe");
-    expect(css.match(/animation:\s*signal-breathe/g)).toHaveLength(1);
+    expect(css).toMatch(/\.spatial-field::before[^}]*radial-gradient/s);
+    expect(css).not.toMatch(/linear-gradient|conic-gradient/i);
+    expect(css).toContain("@keyframes orbit-drift");
+    expect(css).not.toMatch(/signal-breathe/);
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(css).toContain("animation: none !important");
+    expect(css).toMatch(/\.orbit-field__ring,\s*\.signal-node\s*\{\s*animation: none;/);
   });
 
   it("keeps the implementation server-first and free of banned composition", () => {
     const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
+    const tsxSource = [tsxSourceTree("app"), tsxSourceTree("components")].join("\n");
 
     expect(applicationSource).not.toMatch(
       /<canvas|@radix-ui|components\/ui\/card|scrollYProgress|useScroll|useTransform/i,
     );
+    expect(tsxSource).not.toMatch(/canvas|@radix-ui|\bCard\b|useScroll|useMotionValue|WebGL|(?:from|import)\s*["'][^"']*(?:three|@react-three)[^"']*["']/i);
     expect(source("app/page.tsx")).not.toMatch(/^\s*["']use client["']/m);
   });
 });
