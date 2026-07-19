@@ -2442,6 +2442,12 @@
   .inquiry-actions button[type="submit"] { min-height: 44px; width: 100%; }
 }
 
+@media (min-width: 768px) and (max-width: 1080px) {
+  .inquiry-layout { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .inquiry-layout__intro { grid-column: 1 / span 3; }
+  .inquiry-form, .inquiry-success { grid-column: 4 / -1; }
+}
+
 @media (max-width: 1080px) {
   .site-shell {
     padding-inline: 1.5rem;

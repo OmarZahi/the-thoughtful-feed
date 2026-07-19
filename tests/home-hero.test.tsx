@@ -29,8 +29,8 @@ describe("Attention Field hero", () => {
     const schoolsLink = pathways.getByRole("link", { name: "For schools" });
     const partnersLink = pathways.getByRole("link", { name: "For partners" });
 
-    expect(schoolsLink).toHaveAttribute("href", "/schools");
-    expect(partnersLink).toHaveAttribute("href", "/partners");
+    expect(schoolsLink).toHaveAttribute("href", "/schools#inquiry");
+    expect(partnersLink).toHaveAttribute("href", "/partners#inquiry");
     expect(schoolsLink.className).toBe(partnersLink.className);
     expect(document.querySelector("canvas")).not.toBeInTheDocument();
     expect(document.querySelector(".neural-experience")).not.toBeInTheDocument();

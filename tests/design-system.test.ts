@@ -74,7 +74,18 @@ function functionSource(componentSource: string, name: string) {
 }
 
 function expectDeclarations(css: string, selector: string, declarations: string[]) {
-  const block = cssRuleBlock(css, selector);
+  const root = postcss.parse(css);
+  let matchedRule: Rule | undefined;
+  const normalizedSelector = selector.replace(/\s+/g, " ").trim();
+
+  root.walkRules((rule) => {
+    if (!matchedRule && (rule.selector.replace(/\s+/g, " ").trim() === normalizedSelector || rule.selectors.includes(selector))) {
+      matchedRule = rule;
+    }
+  });
+
+  expect(matchedRule, selector).toBeDefined();
+  const block = matchedRule?.toString() ?? "";
 
   for (const declaration of declarations) {
     expect(block, selector).toContain(declaration);
@@ -739,10 +750,25 @@ describe("civic grid design guard", () => {
       ".inquiry-form__row": ["grid-template-columns: 1fr;"],
       ".inquiry-field + .inquiry-field": ["border-left: 0;", "border-top: 1px solid currentColor;"],
       ".inquiry-actions": ["align-items: stretch;", "flex-direction: column;"],
-      ".inquiry-actions button": ["min-height: 44px;", "width: 100%;"],
+      '.inquiry-actions button[type="submit"]': ["min-height: 44px;", "width: 100%;"],
     };
     for (const [selector, declarations] of Object.entries(mobileRules)) {
       expectDeclarations(mobileCss ?? "", selector, declarations);
     }
+  });
+
+  it("uses the explicit eight-column inquiry layout only across the tablet range", () => {
+    const tablet = cssRuleBlock(source("app/globals.css"), "@media (min-width: 768px) and (max-width: 1080px)");
+
+    expectDeclarations(tablet, ".inquiry-layout", ["grid-template-columns: repeat(8, minmax(0, 1fr));"]);
+    expectDeclarations(tablet, ".inquiry-layout__intro", ["grid-column: 1 / span 3;"]);
+    expectDeclarations(tablet, ".inquiry-form, .inquiry-success", ["grid-column: 4 / -1;"]);
+  });
+
+  it("requires exact inquiry action selectors instead of accepting selector prefixes", () => {
+    const css = '.inquiry-actions button[type="submit"] { min-height: 44px; width: 100%; }';
+
+    expect(() => expectDeclarations(css, ".inquiry-actions button", ["min-height: 44px;"])).toThrow();
+    expect(() => expectDeclarations(css, '.inquiry-actions button[type="submit"]', ["min-height: 44px;"])).not.toThrow();
   });
 });

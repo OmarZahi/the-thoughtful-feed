@@ -141,6 +141,27 @@ describe("InquiryForm", () => {
     await waitFor(() => expect(screen.getByRole("checkbox", { name: "Grades 4–5" })).toHaveFocus());
   });
 
+  it("keeps the required grade-band help associated before and after a server error", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { gradeBands: "Choose a grade band." } }, { status: 400 })));
+    render(<InquiryForm kind="school" />);
+
+    const group = screen.getByRole("group", { name: "Relevant grade bands" });
+    const help = screen.getByText("Required — choose at least one.");
+    const checkbox = screen.getByRole("checkbox", { name: "Grades 4–5" });
+
+    expect(help).toHaveClass("inquiry-help");
+    expect(help).toHaveAttribute("id", "school-inquiry-gradeBands-help");
+    expect(group).toHaveAttribute("aria-describedby", help.id);
+    expect(checkbox).toHaveAttribute("aria-describedby", help.id);
+
+    const user = await fillSchool();
+    await user.click(screen.getByRole("button", { name: "Send school inquiry" }));
+
+    const error = await screen.findByText("Choose a grade band.", { selector: "p" });
+    expect(group).toHaveAttribute("aria-describedby", `${help.id} ${error.id}`);
+    expect(checkbox).toHaveAttribute("aria-describedby", `${help.id} ${error.id}`);
+  });
+
   it("links a grade-band summary error to the first focusable checkbox", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { gradeBands: "Choose at least one listed grade band." } }, { status: 400 })));
     render(<InquiryForm kind="school" />);

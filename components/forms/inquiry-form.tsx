@@ -125,9 +125,15 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
   const id = (field: InquiryField) => `${prefix}-${field}`;
   const summaryTargetId = (field: InquiryField) =>
     field === "gradeBands" ? `${id(field)}-0` : id(field);
+  const helpId = (field: InquiryField) => `${id(field)}-help`;
   const errorId = (field: InquiryField) => `${id(field)}-error`;
-  const describedBy = (field: InquiryField) =>
-    errors[field] ? errorId(field) : undefined;
+  const describedBy = (field: InquiryField) => {
+    const ids = [field === "gradeBands" ? helpId(field) : undefined, errors[field] ? errorId(field) : undefined]
+      .filter(Boolean)
+      .join(" ");
+
+    return ids || undefined;
+  };
 
   function focusFirstError(fieldErrors: InquiryFieldErrors) {
     const field = focusOrder.find((candidate) => fieldErrors[candidate]);
@@ -349,6 +355,9 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
           aria-describedby={describedBy("gradeBands")}
         >
           <legend className="inquiry-label">Relevant grade bands</legend>
+          <p className="inquiry-help" id={helpId("gradeBands")}>
+            Required — choose at least one.
+          </p>
           {gradeBandOptions.map(([value, label], index) => {
             const checkboxId = `${id("gradeBands")}-${index}`;
 

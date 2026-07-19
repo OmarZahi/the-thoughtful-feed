@@ -10,8 +10,8 @@ export function HomeHero() {
       body={homeContent.hero.body}
       scene={spatialScenes.attention}
       actions={[
-        { label: "For schools", href: "/schools" },
-        { label: "For partners", href: "/partners" },
+        { label: "For schools", href: "/schools#inquiry" },
+        { label: "For partners", href: "/partners#inquiry" },
       ]}
     />
   );

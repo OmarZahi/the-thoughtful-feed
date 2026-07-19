@@ -96,3 +96,15 @@ test("native consent checkbox remains compact without mobile overflow", async ({
   await expect(consent).toHaveCSS("width", "20px");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+test("inquiry layout uses the dedicated eight-column tablet grid", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/schools#inquiry");
+
+  const tracks = await page.locator(".inquiry-layout").evaluate((element) =>
+    getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length,
+  );
+  expect(tracks).toBe(8);
+  await expect(page.locator(".inquiry-layout__intro")).toHaveCSS("grid-column-start", "1");
+  await expect(page.getByRole("form", { name: "School inquiry" })).toHaveCSS("grid-column-start", "4");
+});

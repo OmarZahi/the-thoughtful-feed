@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createInquiryHandler } from "../lib/inquiries/handler";
+import { createInquiryHandler, sameOrigin } from "../lib/inquiries/handler";
 import type { InquiryRepository } from "../lib/inquiries/repository";
 import type { StoredInquiry } from "../lib/inquiries/types";
 
@@ -36,6 +36,36 @@ function serializedRepository(): InquiryRepository {
 }
 
 describe("inquiry handler", () => {
+  it("allows only the request or configured production origin", () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    const previousSiteUrl = process.env.SITE_URL;
+    process.env.NODE_ENV = "production";
+
+    try {
+      const requestUrl = "https://thoughtful.example/api/inquiries";
+      const productionRequest = (origin?: string) => new Request(requestUrl, {
+        headers: origin ? { origin } : {},
+      });
+
+      delete process.env.SITE_URL;
+      expect(sameOrigin(productionRequest())).toBe(false);
+      expect(sameOrigin(productionRequest("https://other.example"))).toBe(false);
+      expect(sameOrigin(productionRequest("https://thoughtful.example"))).toBe(true);
+
+      process.env.SITE_URL = "https://www.thoughtful.example/path";
+      expect(sameOrigin(productionRequest("https://www.thoughtful.example"))).toBe(true);
+
+      process.env.SITE_URL = "not a URL";
+      expect(sameOrigin(productionRequest("https://www.thoughtful.example"))).toBe(false);
+      expect(sameOrigin(productionRequest("not a URL"))).toBe(false);
+    } finally {
+      if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousNodeEnv;
+      if (previousSiteUrl === undefined) delete process.env.SITE_URL;
+      else process.env.SITE_URL = previousSiteUrl;
+    }
+  });
+
   it("stores before notifying and records sent status", async () => {
     const events: string[] = [];
     const repo = repository({ createIfAllowed: vi.fn(async (value) => { events.push("stored"); return { ...value, id: "11111111-1111-4111-8111-111111111111", createdAt: new Date(now) }; }), setNotificationStatus: vi.fn(async (_id, status) => { events.push(status); }) });
