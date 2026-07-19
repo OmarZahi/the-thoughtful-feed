@@ -501,6 +501,7 @@ git commit -m "feat: define inquiry contracts"
 - Modify: `db/schema.ts`
 - Create: `lib/inquiries/repository.ts`
 - Create: `tests/inquiry-schema.test.ts`
+- Create: `tests/inquiry-repository.test.ts`
 - Replace: `drizzle/meta/_journal.json`
 - Create via generator: `drizzle/0000_inquiry_forms.sql`
 - Create via generator: `drizzle/meta/0000_snapshot.json`
@@ -508,6 +509,8 @@ git commit -m "feat: define inquiry contracts"
 **Interfaces:**
 - Consumes: `NormalizedInquiry`, `NotificationStatus`, `StoredInquiry`, and `getDb()`.
 - Produces: `inquiries`, `InquiryRepository`, and `createNeonInquiryRepository()`.
+
+> **Approved correction (2026-07-19):** The design specification's rolling-hour limit is authoritative. The repository must admit and insert in one atomic PostgreSQL transaction; a separate count followed by insert is not concurrency-safe. Serialize submissions for the same normalized email with `pg_advisory_xact_lock` inside one Neon batch, then conditionally insert only when fewer than three rows exist in the rolling hour.
 
 - [ ] **Step 1: Write the failing schema contract**
 
@@ -570,29 +573,34 @@ export const inquiries = pgTable("inquiries", {
 Create `lib/inquiries/repository.ts`:
 
 ```ts
-import { and, eq, gte } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb } from "../../db";
 import { inquiries } from "../../db/schema";
 import type { NormalizedInquiry, NotificationStatus, StoredInquiry } from "./types";
 
 export interface InquiryRepository {
-  countRecentByEmail(email: string, since: Date): Promise<number>;
-  create(value: NormalizedInquiry): Promise<StoredInquiry>;
+  createIfAllowed(value: NormalizedInquiry, since: Date): Promise<StoredInquiry | null>;
   setNotificationStatus(id: string, status: NotificationStatus): Promise<void>;
 }
 
 export function createNeonInquiryRepository(): InquiryRepository {
   const db = getDb();
   return {
-    async countRecentByEmail(email, since) {
-      const rows = await db.select({ id: inquiries.id }).from(inquiries)
-        .where(and(eq(inquiries.email, email), gte(inquiries.createdAt, since))).limit(3);
-      return rows.length;
-    },
-    async create(value) {
-      const [row] = await db.insert(inquiries).values(value).returning({ id: inquiries.id, createdAt: inquiries.createdAt });
-      if (!row) throw new Error("Inquiry insert returned no row.");
-      return { ...value, ...row };
+    async createIfAllowed(value, since) {
+      const gradeBands = value.gradeBands.length
+        ? sql`ARRAY[${sql.join(value.gradeBands.map((gradeBand) => sql`${gradeBand}`), sql`, `)}]::text[]`
+        : sql`ARRAY[]::text[]`;
+      const lock = db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${value.email}, 0))`);
+      const insert = db.execute(sql<{ id: string; createdAt: Date | string }>`
+        insert into "inquiries" ("kind", "name", "role", "email", "organization", "location", "grade_bands", "interest", "message", "consent")
+        select ${value.kind}::"inquiry_kind", ${value.name}, ${value.role}, ${value.email}, ${value.organization}, ${value.location}, ${gradeBands}, ${value.interest}, ${value.message}, ${value.consent}
+        where (select count(*) from "inquiries" where "email" = ${value.email} and "created_at" >= ${since}) < 3
+        returning "id", "created_at" as "createdAt"
+      `);
+      const [, insertion] = await db.batch([lock, insert]);
+      const row = insertion.rows[0] as { id: string; createdAt: Date | string } | undefined;
+      if (!row) return null;
+      return { ...value, id: row.id, createdAt: row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt) };
     },
     async setNotificationStatus(id, status) {
       await db.update(inquiries).set({ notificationStatus: status }).where(eq(inquiries.id, id));
@@ -600,6 +608,8 @@ export function createNeonInquiryRepository(): InquiryRepository {
   };
 }
 ```
+
+Add a credential-free repository boundary test that compiles the parameterized SQL and proves the lock and conditional insert are submitted together in one Neon transaction batch. Add a concurrency-oriented handler regression that submits more than three requests for one normalized email at once and observes exactly three stored successes.
 
 - [ ] **Step 5: Generate and inspect the Postgres migration**
 
@@ -616,7 +626,7 @@ Expected: `drizzle/0000_inquiry_forms.sql`, a Postgres snapshot, and a Postgres 
 Run:
 
 ```bash
-npm run test:unit -- tests/inquiry-schema.test.ts
+npm run test:unit -- tests/inquiry-schema.test.ts tests/inquiry-repository.test.ts
 npm run build
 git diff --check
 ```
@@ -626,7 +636,7 @@ Expected: schema test PASS, build exits 0 without `DATABASE_URL`, and the diff c
 Commit:
 
 ```bash
-git add db/schema.ts lib/inquiries/repository.ts drizzle tests/inquiry-schema.test.ts
+git add db/schema.ts lib/inquiries/repository.ts drizzle tests/inquiry-schema.test.ts tests/inquiry-repository.test.ts
 git commit -m "feat: add Neon inquiry storage"
 ```
 
@@ -639,10 +649,13 @@ git commit -m "feat: add Neon inquiry storage"
 - Create: `lib/inquiries/handler.ts`
 - Create: `app/api/inquiries/route.ts`
 - Create: `tests/inquiry-handler.test.ts`
+- Create: `tests/inquiry-route.test.ts`
 
 **Interfaces:**
 - Consumes: `validateInquiry`, `InquiryRepository`, `StoredInquiry`, and server-only Resend environment variables.
 - Produces: `notifyInquiry(record)`, `createInquiryHandler(dependencies)`, and `POST(request)`.
+
+> **Approved correction (2026-07-19):** Consume the atomic `createIfAllowed(value, since)` repository operation. Resolve the production repository lazily inside the handler's storage failure boundary so a missing `DATABASE_URL` produces `503` rather than an uncaught exception. Parse the Content-Type MIME token exactly, and cap body reads incrementally rather than buffering an unbounded stream.
 
 - [ ] **Step 1: Write failing workflow tests**
 
@@ -659,8 +672,7 @@ const request = (body: unknown, headers = {}) => new Request("https://thoughtful
 
 function repository(overrides: Partial<InquiryRepository> = {}): InquiryRepository {
   return {
-    countRecentByEmail: vi.fn(async () => 0),
-    create: vi.fn(async (value) => ({ ...value, id: "11111111-1111-4111-8111-111111111111", createdAt: new Date(now) })),
+    createIfAllowed: vi.fn(async (value) => ({ ...value, id: "11111111-1111-4111-8111-111111111111", createdAt: new Date(now) })),
     setNotificationStatus: vi.fn(async () => undefined),
     ...overrides,
   };
@@ -669,7 +681,7 @@ function repository(overrides: Partial<InquiryRepository> = {}): InquiryReposito
 describe("inquiry handler", () => {
   it("stores before notifying and records sent status", async () => {
     const events: string[] = [];
-    const repo = repository({ create: vi.fn(async (value) => { events.push("stored"); return { ...value, id: "11111111-1111-4111-8111-111111111111", createdAt: new Date(now) }; }), setNotificationStatus: vi.fn(async (_id, status) => { events.push(status); }) });
+    const repo = repository({ createIfAllowed: vi.fn(async (value) => { events.push("stored"); return { ...value, id: "11111111-1111-4111-8111-111111111111", createdAt: new Date(now) }; }), setNotificationStatus: vi.fn(async (_id, status) => { events.push(status); }) });
     const handle = createInquiryHandler({ repository: repo, notify: vi.fn(async () => { events.push("notified"); return "sent"; }), now: () => now, isOriginAllowed: () => true });
     expect((await handle(request(payload))).status).toBe(201);
     expect(events).toEqual(["stored", "notified", "sent"]);
@@ -684,16 +696,15 @@ describe("inquiry handler", () => {
 
   it("returns 503 and never notifies when storage fails", async () => {
     const notify = vi.fn(async () => "sent" as const);
-    const response = await createInquiryHandler({ repository: repository({ create: vi.fn(async () => { throw new Error("database unavailable"); }) }), notify, now: () => now, isOriginAllowed: () => true })(request(payload));
+    const response = await createInquiryHandler({ repository: repository({ createIfAllowed: vi.fn(async () => { throw new Error("database unavailable"); }) }), notify, now: () => now, isOriginAllowed: () => true })(request(payload));
     expect(response.status).toBe(503);
     expect(notify).not.toHaveBeenCalled();
   });
 
-  it("returns 503 when the throttle lookup is unavailable", async () => {
-    const repo = repository({ countRecentByEmail: vi.fn(async () => { throw new Error("database unavailable"); }) });
+  it("returns 429 when atomic persistence declines the inquiry", async () => {
+    const repo = repository({ createIfAllowed: vi.fn(async () => null) });
     const response = await createInquiryHandler({ repository: repo, notify: vi.fn(async () => "sent" as const), now: () => now, isOriginAllowed: () => true })(request(payload));
-    expect(response.status).toBe(503);
-    expect(repo.create).not.toHaveBeenCalled();
+    expect(response.status).toBe(429);
   });
 
   it("records not_configured without failing stored success", async () => {
@@ -709,8 +720,8 @@ describe("inquiry handler", () => {
     expect(response.status).toBe(400);
   });
 
-  it.each([["origin", 403], ["throttle", 429], ["payload", 413], ["validation", 400]] as const)("returns the required %s response", async (scenario, status) => {
-    const repo = repository(scenario === "throttle" ? { countRecentByEmail: vi.fn(async () => 3) } : {});
+  it.each([["origin", 403], ["payload", 413], ["validation", 400]] as const)("returns the required %s response", async (scenario, status) => {
+    const repo = repository();
     const handle = createInquiryHandler({ repository: repo, notify: vi.fn(async () => "sent" as const), now: () => now, isOriginAllowed: () => scenario !== "origin", maxBytes: scenario === "payload" ? 4 : 32_768 });
     const body = scenario === "validation" ? { ...payload, consent: false } : payload;
     expect((await handle(request(body))).status).toBe(status);
@@ -720,17 +731,19 @@ describe("inquiry handler", () => {
     const repo = repository(); const notify = vi.fn(async () => "sent" as const);
     const response = await createInquiryHandler({ repository: repo, notify, now: () => now, isOriginAllowed: () => true })(request({ ...payload, website: "spam.example" }));
     expect(response.status).toBe(201);
-    expect(repo.create).not.toHaveBeenCalled();
+    expect(repo.createIfAllowed).not.toHaveBeenCalled();
     expect(notify).not.toHaveBeenCalled();
   });
 });
 ```
 
+Also cover eight concurrent valid submissions for one normalized email (exactly three `201`, then five `429`), `application/jsonp` rejection, `application/json` with parameters, malformed JSON, declared oversize, cancellation of an over-limit body stream, and the real route's `503` response without `DATABASE_URL`.
+
 - [ ] **Step 2: Run tests and confirm the missing handler fails**
 
 Run `npm run test:unit -- tests/inquiry-handler.test.ts`.
 
-Expected: FAIL because `lib/inquiries/handler.ts` does not exist.
+Expected for the correction wave: FAIL because the existing route eagerly constructs the database, MIME matching accepts JSON lookalikes, the handler uses separate count/create calls, and `request.text()` drains an over-limit stream.
 
 - [ ] **Step 3: Implement the Resend adapter**
 
@@ -773,7 +786,7 @@ import type { InquiryInput, NotificationResult, StoredInquiry } from "./types";
 import { validateInquiry } from "./validation";
 
 type Dependencies = {
-  repository: InquiryRepository;
+  repository: InquiryRepository | (() => InquiryRepository);
   notify: (record: StoredInquiry) => Promise<NotificationResult>;
   now?: () => number;
   isOriginAllowed?: (request: Request) => boolean;
@@ -781,6 +794,28 @@ type Dependencies = {
 };
 
 const success = { message: "Your inquiry is safely received. We’ll be in touch." };
+
+async function readBody(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let body = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return body + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        try { await reader.cancel(); } catch { /* The request is already being rejected. */ }
+        return null;
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 export function sameOrigin(request: Request) {
   if (process.env.NODE_ENV !== "production") return true;
@@ -804,7 +839,8 @@ export function createInquiryHandler({
     if (!isOriginAllowed(request)) {
       return Response.json({ formError: "This inquiry could not be verified." }, { status: 403 });
     }
-    if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    const contentType = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
+    if (contentType !== "application/json") {
       return Response.json({ formError: "Submit a valid inquiry." }, { status: 400 });
     }
     const declaredLength = Number(request.headers.get("content-length") ?? 0);
@@ -812,8 +848,8 @@ export function createInquiryHandler({
       return Response.json({ formError: "This inquiry is too large to submit." }, { status: 413 });
     }
 
-    const body = await request.text();
-    if (new TextEncoder().encode(body).byteLength > maxBytes) {
+    const body = await readBody(request, maxBytes);
+    if (body === null) {
       return Response.json({ formError: "This inquiry is too large to submit." }, { status: 413 });
     }
 
@@ -833,28 +869,23 @@ export function createInquiryHandler({
     const result = validateInquiry(input, currentTime);
     if (!result.ok) return Response.json({ fieldErrors: result.fieldErrors }, { status: 400 });
 
-    let recent: number;
+    let activeRepository: InquiryRepository;
+    let stored: StoredInquiry | null;
     try {
-      recent = await repository.countRecentByEmail(result.value.email, new Date(currentTime - 60 * 60 * 1_000));
-    } catch {
-      return Response.json({ formError: "We could not safely check recent inquiries. Your answers are still here; please try again." }, { status: 503 });
-    }
-    if (recent >= 3) {
-      return Response.json({ formError: "We received several recent inquiries from this address. Please try again later." }, { status: 429 });
-    }
-
-    let stored: StoredInquiry;
-    try {
-      stored = await repository.create(result.value);
+      activeRepository = typeof repository === "function" ? repository() : repository;
+      stored = await activeRepository.createIfAllowed(result.value, new Date(currentTime - 60 * 60 * 1_000));
     } catch {
       return Response.json({ formError: "We could not safely save your inquiry. Your answers are still here; please try again." }, { status: 503 });
+    }
+    if (!stored) {
+      return Response.json({ formError: "We received several recent inquiries from this address. Please try again later." }, { status: 429 });
     }
 
     try {
       const status = await notify(stored);
-      try { await repository.setNotificationStatus(stored.id, status); } catch { /* The stored inquiry remains authoritative. */ }
+      try { await activeRepository.setNotificationStatus(stored.id, status); } catch { /* The stored inquiry remains authoritative. */ }
     } catch {
-      try { await repository.setNotificationStatus(stored.id, "failed"); } catch { /* The stored inquiry remains authoritative. */ }
+      try { await activeRepository.setNotificationStatus(stored.id, "failed"); } catch { /* The stored inquiry remains authoritative. */ }
     }
 
     return Response.json({ reference: stored.id, ...success }, { status: 201 });
@@ -877,7 +908,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   return createInquiryHandler({
-    repository: createNeonInquiryRepository(),
+    repository: createNeonInquiryRepository,
     notify: notifyInquiry,
   })(request);
 }
@@ -888,7 +919,7 @@ export async function POST(request: Request) {
 Run:
 
 ```bash
-npm run test:unit -- tests/inquiry-validation.test.ts tests/inquiry-schema.test.ts tests/inquiry-handler.test.ts
+npm run test:unit -- tests/inquiry-validation.test.ts tests/inquiry-schema.test.ts tests/inquiry-repository.test.ts tests/inquiry-handler.test.ts tests/inquiry-route.test.ts
 npm run build
 ```
 
@@ -897,7 +928,7 @@ Expected: all inquiry tests PASS; native build exits 0 without `DATABASE_URL`, `
 Commit:
 
 ```bash
-git add lib/inquiries/notify.ts lib/inquiries/handler.ts app/api/inquiries/route.ts tests/inquiry-handler.test.ts
+git add lib/inquiries/repository.ts lib/inquiries/handler.ts app/api/inquiries/route.ts tests/inquiry-repository.test.ts tests/inquiry-handler.test.ts tests/inquiry-route.test.ts docs/superpowers/plans/2026-07-19-vercel-inquiry-forms.md
 git commit -m "feat: add store-first inquiry API"
 ```
 

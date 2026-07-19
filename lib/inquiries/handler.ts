@@ -3,7 +3,7 @@ import type { InquiryInput, NotificationResult, StoredInquiry } from "./types";
 import { validateInquiry } from "./validation";
 
 type Dependencies = {
-  repository: InquiryRepository;
+  repository: InquiryRepository | (() => InquiryRepository);
   notify: (record: StoredInquiry) => Promise<NotificationResult>;
   now?: () => number;
   isOriginAllowed?: (request: Request) => boolean;
@@ -11,6 +11,29 @@ type Dependencies = {
 };
 
 const success = { message: "Your inquiry is safely received. We’ll be in touch." };
+
+async function readBody(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let bytes = 0;
+  let body = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return body + decoder.decode();
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
+        try { await reader.cancel(); } catch { /* The request is already being rejected. */ }
+        return null;
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
 
 export function sameOrigin(request: Request) {
   if (process.env.NODE_ENV !== "production") return true;
@@ -34,7 +57,8 @@ export function createInquiryHandler({
     if (!isOriginAllowed(request)) {
       return Response.json({ formError: "This inquiry could not be verified." }, { status: 403 });
     }
-    if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    const contentType = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
+    if (contentType !== "application/json") {
       return Response.json({ formError: "Submit a valid inquiry." }, { status: 400 });
     }
     const declaredLength = Number(request.headers.get("content-length") ?? 0);
@@ -42,8 +66,8 @@ export function createInquiryHandler({
       return Response.json({ formError: "This inquiry is too large to submit." }, { status: 413 });
     }
 
-    const body = await request.text();
-    if (new TextEncoder().encode(body).byteLength > maxBytes) {
+    const body = await readBody(request, maxBytes);
+    if (body === null) {
       return Response.json({ formError: "This inquiry is too large to submit." }, { status: 413 });
     }
 
@@ -63,28 +87,23 @@ export function createInquiryHandler({
     const result = validateInquiry(input, currentTime);
     if (!result.ok) return Response.json({ fieldErrors: result.fieldErrors }, { status: 400 });
 
-    let recent: number;
+    let activeRepository: InquiryRepository;
+    let stored: StoredInquiry | null;
     try {
-      recent = await repository.countRecentByEmail(result.value.email, new Date(currentTime - 60 * 60 * 1_000));
-    } catch {
-      return Response.json({ formError: "We could not safely check recent inquiries. Your answers are still here; please try again." }, { status: 503 });
-    }
-    if (recent >= 3) {
-      return Response.json({ formError: "We received several recent inquiries from this address. Please try again later." }, { status: 429 });
-    }
-
-    let stored: StoredInquiry;
-    try {
-      stored = await repository.create(result.value);
+      activeRepository = typeof repository === "function" ? repository() : repository;
+      stored = await activeRepository.createIfAllowed(result.value, new Date(currentTime - 60 * 60 * 1_000));
     } catch {
       return Response.json({ formError: "We could not safely save your inquiry. Your answers are still here; please try again." }, { status: 503 });
+    }
+    if (!stored) {
+      return Response.json({ formError: "We received several recent inquiries from this address. Please try again later." }, { status: 429 });
     }
 
     try {
       const status = await notify(stored);
-      try { await repository.setNotificationStatus(stored.id, status); } catch { /* The stored inquiry remains authoritative. */ }
+      try { await activeRepository.setNotificationStatus(stored.id, status); } catch { /* The stored inquiry remains authoritative. */ }
     } catch {
-      try { await repository.setNotificationStatus(stored.id, "failed"); } catch { /* The stored inquiry remains authoritative. */ }
+      try { await activeRepository.setNotificationStatus(stored.id, "failed"); } catch { /* The stored inquiry remains authoritative. */ }
     }
 
     return Response.json({ reference: stored.id, ...success }, { status: 201 });

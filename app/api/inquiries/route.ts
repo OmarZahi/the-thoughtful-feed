@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   return createInquiryHandler({
-    repository: createNeonInquiryRepository(),
+    repository: createNeonInquiryRepository,
     notify: notifyInquiry,
   })(request);
 }

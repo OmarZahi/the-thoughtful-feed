@@ -1,11 +1,10 @@
-import { and, eq, gte } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getDb } from "../../db";
 import { inquiries } from "../../db/schema";
 import type { NormalizedInquiry, NotificationStatus, StoredInquiry } from "./types";
 
 export interface InquiryRepository {
-  countRecentByEmail(email: string, since: Date): Promise<number>;
-  create(value: NormalizedInquiry): Promise<StoredInquiry>;
+  createIfAllowed(value: NormalizedInquiry, since: Date): Promise<StoredInquiry | null>;
   setNotificationStatus(id: string, status: NotificationStatus): Promise<void>;
 }
 
@@ -13,16 +12,37 @@ export function createNeonInquiryRepository(): InquiryRepository {
   const db = getDb();
 
   return {
-    async countRecentByEmail(email, since) {
-      const rows = await db.select({ id: inquiries.id }).from(inquiries)
-        .where(and(eq(inquiries.email, email), gte(inquiries.createdAt, since))).limit(3);
-      return rows.length;
-    },
-    async create(value) {
-      const [row] = await db.insert(inquiries).values(value)
-        .returning({ id: inquiries.id, createdAt: inquiries.createdAt });
-      if (!row) throw new Error("Inquiry insert returned no row.");
-      return { ...value, ...row };
+    async createIfAllowed(value, since) {
+      const gradeBands = value.gradeBands.length
+        ? sql`ARRAY[${sql.join(value.gradeBands.map((gradeBand) => sql`${gradeBand}`), sql`, `)}]::text[]`
+        : sql`ARRAY[]::text[]`;
+      const lock = db.execute(sql`
+        select pg_advisory_xact_lock(hashtextextended(${value.email}, 0))
+      `);
+      const insert = db.execute(sql<{ id: string; createdAt: Date | string }>`
+        insert into "inquiries" (
+          "kind", "name", "role", "email", "organization", "location",
+          "grade_bands", "interest", "message", "consent"
+        )
+        select
+          ${value.kind}::"inquiry_kind", ${value.name}, ${value.role}, ${value.email},
+          ${value.organization}, ${value.location}, ${gradeBands}, ${value.interest},
+          ${value.message}, ${value.consent}
+        where (
+          select count(*)
+          from "inquiries"
+          where "email" = ${value.email} and "created_at" >= ${since}
+        ) < 3
+        returning "id", "created_at" as "createdAt"
+      `);
+      const [, insertion] = await db.batch([lock, insert]);
+      const row = insertion.rows[0] as { id: string; createdAt: Date | string } | undefined;
+      if (!row) return null;
+      return {
+        ...value,
+        id: row.id,
+        createdAt: row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt),
+      };
     },
     async setNotificationStatus(id, status) {
       await db.update(inquiries).set({ notificationStatus: status }).where(eq(inquiries.id, id));
