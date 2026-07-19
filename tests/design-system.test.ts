@@ -156,20 +156,11 @@ describe("civic grid design guard", () => {
     expect(`${packageJson}\n${applicationSource}`).not.toMatch(/@radix-ui|from ["']radix-ui["']|components\/ui\/card/i);
   });
 
-  it("excludes Base UI client references from Vite dependency optimization", () => {
-    const viteConfig = source("vite.config.ts");
-
-    expect(viteConfig).toMatch(/environments:\s*\{\s*client:\s*\{\s*optimizeDeps:/);
-    expect(viteConfig).toContain('"@base-ui/react"');
-    expect(viteConfig).toContain('"@base-ui/utils"');
-  });
-
-  it("prebundles the CommonJS external-store shims required by Base UI", () => {
-    const viteConfig = source("vite.config.ts");
-
-    expect(viteConfig).toMatch(
-      /optimizeDeps:\s*\{[\s\S]*?exclude:\s*\["@base-ui\/react", "@base-ui\/utils"\],[\s\S]*?include:\s*\[\s*"use-sync-external-store\/shim",\s*"use-sync-external-store\/shim\/with-selector",\s*\]/,
-    );
+  it("keeps the production runtime native to Next and Vercel", () => {
+    const packageJson = source("package.json");
+    expect(packageJson).not.toMatch(/vinext|wrangler|@cloudflare\/vite-plugin/);
+    expect(source("db/index.ts")).not.toMatch(/cloudflare:workers|drizzle-orm\/d1/);
+    expect(source("next.config.ts")).toContain("root: process.cwd()");
   });
 
   it("runs responsive browser coverage on an isolated deterministic server", () => {
