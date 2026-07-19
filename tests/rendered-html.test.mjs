@@ -171,3 +171,83 @@ test("server-renders the impact evidence radar with targets confined to their la
     }
   }
 });
+
+test("server-renders the About origin field and its incomplete people boundary", async () => {
+  const response = await render("/about");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /data-spatial-chapter="origin-field"/);
+  assert.match(html, /data-spatial-scene="about"/);
+  for (const copy of [
+    "Early-stage program",
+    "Founder’s note",
+    "Human before digital",
+    "Practice before preaching",
+    "Evidence before claims",
+    "Grow with schools",
+    "No team or advisor profiles are being claimed yet.",
+    "Founder profile",
+    "Curriculum development team",
+    "Advisors",
+    "Student and educator voice",
+  ]) {
+    assert.ok(html.includes(copy), `expected About to include: ${copy}`);
+  }
+});
+
+test("server-renders every FAQ signal layer in normal document structure", async () => {
+  const response = await render("/faq");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /data-spatial-chapter="signal-layers"/);
+  assert.match(html, /data-spatial-scene="faq"/);
+  for (const copy of [
+    "Program",
+    "Privacy and evidence",
+    "Participation",
+    "Who is the curriculum for?",
+    "Is the curriculum already in schools?",
+    "What does blended delivery mean?",
+    "Does the website collect student data?",
+    "Are the first-year numbers verified impact?",
+    "How can a school get involved?",
+    "How can funders or partners help?",
+    "Will there be educator and family resources?",
+    "The initial framework serves grades 4–12 through age-aware tracks",
+    "Five schools and 500 students are first-year targets, not achieved results.",
+    "Students explore concepts through classroom lessons",
+    "The public site does not collect student responses, profiles, progress, or social-media information.",
+    "Evidence will be labeled as such when it exists.",
+    "School and district leaders can start a conversation",
+    "Support may include funding, research, implementation connections",
+    "The site is prepared for future facilitation materials",
+  ]) {
+    assert.ok(html.includes(copy), `expected FAQ to include: ${copy}`);
+  }
+});
+
+test("server-renders three Contact audience portals and their preparation guidance", async () => {
+  const response = await render("/contact");
+  assert.equal(response.status, 200);
+  const html = await response.text();
+
+  assert.match(html, /data-spatial-chapter="audience-portals"/);
+  assert.match(html, /data-spatial-scene="contact"/);
+  assert.equal((html.match(/class="audience-portal"/g) ?? []).length, 3);
+  for (const subject of [
+    "School%20pilot%20inquiry",
+    "Funding%20or%20partnership%20inquiry",
+    "Collaboration%20inquiry",
+  ]) {
+    assert.match(html, new RegExp(`mailto:zahy@sas\\.upenn\\.edu\\?subject=${subject}`));
+  }
+  for (const copy of [
+    "Your role and organization",
+    "The pathway that interests you",
+    "What a useful next conversation would cover",
+  ]) {
+    assert.ok(html.includes(copy), `expected Contact to include: ${copy}`);
+  }
+});

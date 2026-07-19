@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { CtaBanner } from "@/components/cta-banner";
-import { PageHero } from "@/components/page-hero";
+import { SpatialHero } from "@/components/spatial/spatial-hero";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { spatialScenes } from "@/content/spatial-scenes";
 
 export const metadata: Metadata = { title: "FAQ · The Thoughtful Feed" };
 
@@ -40,20 +41,19 @@ const categoryTones = ["yellow", "mint", "coral"] as const;
 
 export default function FaqPage() {
   return (
-    <main data-route="faq" id="main-content" tabIndex={-1}>
-      <PageHero
+    <main data-route="faq" data-spatial-chapter="signal-layers" id="main-content" tabIndex={-1}>
+      <SpatialHero
         eyebrow="FAQ"
         title="Clear answers about an evolving program."
         body="What is decided, what is still in development, and how schools and partners can participate."
-        accent="Updated as the program develops"
-        tone="yellow"
-        mark="?"
+        status="Updated as the program develops"
+        scene={spatialScenes.faq}
       />
-      <section className="section-block">
-        <div className="site-shell faq-wrap">
+      <section className="section-block signal-layers-chapter">
+        <div className="site-shell faq-wrap signal-layers">
           {categories.map((category, categoryIndex) => (
             <section
-              className="faq-category"
+              className="faq-category signal-layer"
               data-tone={categoryTones[categoryIndex]}
               aria-labelledby={`faq-${categoryIndex}`}
               key={category.name}

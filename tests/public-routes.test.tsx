@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import AboutPage from "../app/about/page";
@@ -142,7 +142,6 @@ describe("public routes", () => {
 
     const source = readFileSync(resolve(process.cwd(), "app/curriculum/page.tsx"), "utf8");
     expect(source).toContain("<SpatialHero");
-    expect(source).not.toContain("<PageHero");
   });
 
   it("renders schools as a cohort cluster with an explicit target and every responsibility", () => {
@@ -163,7 +162,6 @@ describe("public routes", () => {
 
     const source = readFileSync(resolve(process.cwd(), "app/schools/page.tsx"), "utf8");
     expect(source).toContain("<SpatialHero");
-    expect(source).not.toContain("<PageHero");
   });
 
   it("uses an accessible accordion for frequently asked questions", () => {
@@ -228,13 +226,113 @@ describe("public routes", () => {
 
     const source = readFileSync(resolve(process.cwd(), "app/partners/page.tsx"), "utf8");
     expect(source).toContain("<SpatialHero");
-    expect(source).not.toContain("<PageHero");
   });
 
   it("provides future-ready founder, team, research, and case-study modules", () => {
     render(<AboutPage />);
     expect(screen.getByRole("heading", { name: "Founder’s note" })).toBeVisible();
     expect(screen.getByRole("heading", { name: "Team and advisors" })).toBeVisible();
+  });
+
+  it("renders About as an origin field with principles and explicitly incomplete people", () => {
+    const { container } = render(<AboutPage />);
+
+    expect(container.querySelector('[data-spatial-chapter="origin-field"]')).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "About field" })).toBeVisible();
+    expect(screen.getByText("Early-stage program")).toBeVisible();
+    expect(screen.getByText(/The idea began close to home:/)).toBeVisible();
+    for (const principle of [
+      "Human before digital",
+      "Practice before preaching",
+      "Evidence before claims",
+      "Grow with schools",
+    ]) {
+      expect(screen.getByText(principle)).toBeVisible();
+    }
+    for (const status of ["Founder profile", "Curriculum development team", "Advisors", "Student and educator voice"]) {
+      expect(screen.getByRole("heading", { name: status })).toBeVisible();
+    }
+    expect(screen.getByText(/No team or advisor profiles are being claimed yet/)).toBeVisible();
+  });
+
+  it("renders FAQ as accessible signal layers without removing document content", () => {
+    const { container } = render(<FaqPage />);
+
+    expect(container.querySelector('[data-spatial-chapter="signal-layers"]')).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "FAQ field" })).toBeVisible();
+    for (const category of ["Program", "Privacy and evidence", "Participation"]) {
+      expect(screen.getByRole("heading", { level: 2, name: new RegExp(category) })).toBeVisible();
+    }
+    for (const question of [
+      "Who is the curriculum for?",
+      "Is the curriculum already in schools?",
+      "What does blended delivery mean?",
+      "Does the website collect student data?",
+      "Are the first-year numbers verified impact?",
+      "How can a school get involved?",
+      "How can funders or partners help?",
+      "Will there be educator and family resources?",
+    ]) {
+      expect(screen.getByRole("button", { name: question })).toHaveAttribute("aria-expanded", "false");
+    }
+    for (const [question, answer] of [
+      ["Who is the curriculum for?", /initial framework serves grades 4–12/],
+      ["Is the curriculum already in schools?", /Five schools and 500 students are first-year targets/],
+      ["What does blended delivery mean?", /practice them in facilitated workshops/],
+      ["Does the website collect student data?", /public site does not collect student responses/],
+      ["Are the first-year numbers verified impact?", /Evidence will be labeled as such when it exists/],
+      ["How can a school get involved?", /start a conversation about grade bands/],
+      ["How can funders or partners help?", /Support may include funding, research/],
+      ["Will there be educator and family resources?", /future facilitation materials/],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: question }));
+      expect(screen.getByText(answer)).toBeVisible();
+    }
+
+    const source = readFileSync(resolve(process.cwd(), "app/faq/page.tsx"), "utf8");
+    expect(source).not.toMatch(/^['\"]use client['\"]/);
+    expect(source).toContain("<Accordion>");
+  });
+
+  it("renders three equal contact portals with exact mailto subjects and preparation guidance", () => {
+    const { container } = render(<ContactPage />);
+
+    expect(container.querySelector('[data-spatial-chapter="audience-portals"]')).toBeInTheDocument();
+    expect(screen.getByRole("figure", { name: "Contact field" })).toBeVisible();
+    expect(container.querySelectorAll(".audience-portal")).toHaveLength(3);
+    for (const portal of container.querySelectorAll(".audience-portal")) {
+      expect(portal.tagName).toBe("SECTION");
+    }
+    expect(screen.getByRole("link", { name: "Email about a school pilot" })).toHaveAttribute(
+      "href",
+      "mailto:zahy@sas.upenn.edu?subject=School%20pilot%20inquiry",
+    );
+    expect(screen.getByRole("link", { name: "Email about partnership" })).toHaveAttribute(
+      "href",
+      "mailto:zahy@sas.upenn.edu?subject=Funding%20or%20partnership%20inquiry",
+    );
+    expect(screen.getByRole("link", { name: "Email about collaborating" })).toHaveAttribute(
+      "href",
+      "mailto:zahy@sas.upenn.edu?subject=Collaboration%20inquiry",
+    );
+    for (const item of [
+      "Your role and organization",
+      "The pathway that interests you",
+      "What a useful next conversation would cover",
+    ]) {
+      expect(screen.getByText(item)).toBeVisible();
+    }
+  });
+
+  it("removes every route dependency on the temporary compatibility hero", () => {
+    const routeSources = readdirSync(resolve(process.cwd(), "app"), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name === "page.tsx")
+      .map((entry) => readFileSync(resolve(entry.parentPath, entry.name), "utf8"));
+    const legacyComponent = ["Page", "Hero"].join("");
+    const legacyModule = ["components", "page-hero"].join("/");
+
+    expect(routeSources.join("\n")).not.toContain(legacyComponent);
+    expect(routeSources.join("\n")).not.toContain(legacyModule);
   });
 
   it("labels research and case studies as future evidence", () => {
@@ -275,7 +373,6 @@ describe("public routes", () => {
 
     const source = readFileSync(resolve(process.cwd(), "app/impact/page.tsx"), "utf8");
     expect(source).toContain("<SpatialHero");
-    expect(source).not.toContain("<PageHero");
     expect(source).not.toMatch(/data-(?:progress|completed)|className=[^\n]*checkmark/i);
   });
 });
