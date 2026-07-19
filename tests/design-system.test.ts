@@ -404,4 +404,16 @@ describe("civic grid design guard", () => {
       "components/home/lesson-scenario",
     ]);
   });
+
+  it("keeps inquiry controls inside the Base UI Spatial Signal system", () => {
+    const controlSource = ["input", "textarea", "select", "checkbox"]
+      .map((name) => source(`components/ui/${name}.tsx`))
+      .join("\n");
+    const applicationSource = [sourceTree("app"), sourceTree("components")].join("\n");
+    expect(controlSource).toMatch(/@base-ui\/react/);
+    expect(controlSource).not.toMatch(/shadow-|backdrop-|cn-menu-translucent|rounded-(?:md|lg)|rounded-\[4px\]|dark:/);
+    expect(applicationSource).not.toMatch(/@radix-ui|from ["']radix-ui["']|components\/ui\/card/i);
+    expect(source("app/globals.css")).toContain(".inquiry-form");
+    expect(source("app/globals.css")).not.toMatch(/\.inquiry[^{}]*\{[^{}]*(?:linear-gradient|conic-gradient|box-shadow|backdrop-filter)/s);
+  });
 });

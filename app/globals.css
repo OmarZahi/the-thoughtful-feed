@@ -2413,6 +2413,35 @@
   text-transform: uppercase;
 }
 
+.inquiry-chapter { scroll-margin-top: 6rem; }
+.inquiry-layout { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem; }
+.inquiry-layout__intro { grid-column: span 4; }
+.inquiry-form { grid-column: 6 / -1; display: grid; gap: 0; border-block: 1px solid currentColor; }
+.inquiry-form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid currentColor; }
+.inquiry-field { display: grid; align-content: start; gap: .5rem; min-width: 0; padding: 1rem; }
+.inquiry-field + .inquiry-field { border-left: 1px solid currentColor; }
+.inquiry-field--wide { grid-column: 1 / -1; }
+.inquiry-label { font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.inquiry-help, .inquiry-count { font-size: .8125rem; line-height: 1.4; }
+.inquiry-error { color: currentColor; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; }
+.inquiry-options { display: grid; gap: .625rem; border: 0; padding: 0; }
+.inquiry-option { display: flex; min-height: 44px; align-items: center; gap: .75rem; }
+.inquiry-form [data-slot="input"], .inquiry-form [data-slot="select-trigger"] { min-height: 44px; }
+.inquiry-privacy { display: grid; gap: .5rem; padding: 1rem; border-bottom: 1px solid currentColor; }
+.inquiry-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.inquiry-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem; }
+.inquiry-summary { border: 2px solid currentColor; padding: 1rem; }
+.inquiry-success { grid-column: 6 / -1; border-block: 2px solid currentColor; padding: 2rem 0; }
+
+@media (max-width: 767px) {
+  .inquiry-layout { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+  .inquiry-layout__intro, .inquiry-form, .inquiry-success { grid-column: 1 / -1; }
+  .inquiry-form__row { grid-template-columns: 1fr; }
+  .inquiry-field + .inquiry-field { border-left: 0; border-top: 1px solid currentColor; }
+  .inquiry-actions { align-items: stretch; flex-direction: column; }
+  .inquiry-actions button { min-height: 44px; width: 100%; }
+}
+
 @media (max-width: 1080px) {
   .site-shell {
     padding-inline: 1.5rem;
