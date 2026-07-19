@@ -8,6 +8,25 @@ function source(path: string) {
   return readFileSync(resolve(projectRoot, path), "utf8");
 }
 
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function cssRuleBlock(css: string, selector: string) {
+  const start = css.indexOf(selector);
+  expect(start, selector).toBeGreaterThanOrEqual(0);
+  const open = css.indexOf("{", start);
+  let depth = 0;
+
+  for (let index = open; index < css.length; index += 1) {
+    if (css[index] === "{") depth += 1;
+    if (css[index] === "}") depth -= 1;
+    if (depth === 0) return css.slice(open + 1, index);
+  }
+
+  throw new Error(`Unclosed CSS block: ${selector}`);
+}
+
 function sourceTree(path: string): string {
   return readdirSync(resolve(projectRoot, path), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && /\.(?:css|ts|tsx)$/.test(entry.name))
@@ -197,6 +216,37 @@ describe("civic grid design guard", () => {
     expect(css).toMatch(
       /@media \(max-width: 1080px\) \{[\s\S]*?\.spatial-hero__grid \{\s*grid-template-columns: repeat\(8, minmax\(0, 1fr\)\);[\s\S]*?\.spatial-hero__copy \{\s*grid-column: 1 \/ span 5;[\s\S]*?\.spatial-hero__field \{\s*grid-column: 6 \/ -1;/,
     );
+  });
+
+  it("linearizes every orbital chapter node across the full tablet grid", () => {
+    const tablet = cssRuleBlock(source("app/globals.css"), "@media (max-width: 1080px)");
+
+    expect(tablet).toMatch(
+      /\.capability-constellation__nodes li,\s*\.capability-constellation__nodes li:nth-child\(n\)\s*\{[\s\S]*?grid-column: 1 \/ -1;/,
+    );
+    expect(tablet).toMatch(
+      /\.cohort-cluster__fit li,\s*\.cohort-cluster__fit li:nth-child\(n\)(?:,\s*\.cohort-cluster__fit li:last-child)?\s*\{[\s\S]*?grid-column: 1 \/ -1;/,
+    );
+    expect(tablet).toMatch(
+      /\.delivery-orbit__path > \.pause-step,\s*\.school-pathway__route > \.pause-step\s*\{[\s\S]*?grid-column: 1 \/ -1;[\s\S]*?translate: 0;/,
+    );
+  });
+
+  it("uses vertical orbital chapter connectors at the tablet breakpoint", () => {
+    const tablet = cssRuleBlock(source("app/globals.css"), "@media (max-width: 1080px)");
+
+    for (const selector of [
+      ".capability-constellation::before",
+      ".cohort-cluster__fit::before",
+      ".delivery-orbit__path::after",
+      ".school-pathway__route::after",
+      ".delivery-orbit__path::before",
+      ".school-pathway__route::before",
+    ]) {
+      expect(tablet, selector).toMatch(
+        new RegExp(`${escapeRegExp(selector)}[^}]*width: 1px;[^}]*height: auto;`),
+      );
+    }
   });
 
   it("keeps footer action links at a 44px target below desktop", () => {
