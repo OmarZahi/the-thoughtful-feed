@@ -300,9 +300,16 @@ describe("civic grid design guard", () => {
     expect(source("next.config.ts")).toContain("root: process.cwd()");
   });
 
+  it("keeps inquiry persistence and secrets out of client source", () => {
+    const formSource = source("components/forms/inquiry-form.tsx");
+    expect(formSource).not.toMatch(/DATABASE_URL|RESEND_API_KEY|@neondatabase|drizzle-orm|lib\/inquiries\/repository/);
+    expect(source("db/schema.ts")).not.toMatch(/student|ip_address|user_agent|fingerprint|analytics/i);
+  });
+
   it("runs responsive browser coverage on an isolated deterministic server", () => {
     const config = source("playwright.config.ts");
 
+    expect(config).toContain('testMatch: ["spatial-responsive.spec.ts", "inquiry-responsive.spec.ts"]');
     expect(config).toContain('baseURL: "http://localhost:4174"');
     expect(config).toContain('url: "http://localhost:4174"');
     expect(config).toMatch(/command: "npm run dev -- --port 4174"/);
