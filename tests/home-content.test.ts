@@ -17,4 +17,18 @@ describe("homepage content", () => {
       "For collaborators",
     ]);
   });
+
+  it("keeps every capability and pause prompt in the shared framework", () => {
+    expect(homeContent.capabilities.map((capability) => capability.title)).toEqual([
+      "Healthy digital habits",
+      "Digital judgment",
+      "Online safety and well-being",
+      "Media and algorithmic literacy",
+    ]);
+    expect(homeContent.pausePrompts).toEqual([
+      "What am I feeling?",
+      "What is influencing me?",
+      "What do I want to do next?",
+    ]);
+  });
 });

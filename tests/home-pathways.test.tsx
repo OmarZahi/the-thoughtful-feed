@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import HomePage from "../app/page";
 import { AudiencePathways } from "../components/home/audience-pathways";
 import { FirstYearGoals } from "../components/home/first-year-goals";
 
@@ -32,5 +33,25 @@ describe("homepage goals and pathways", () => {
     expect(document.querySelector("[data-audience='collaborator']")).not.toHaveAttribute(
       "data-audience-primary",
     );
+  });
+
+  it("separates targets from evidence and states the privacy guardrail", () => {
+    render(<HomePage />);
+
+    expect(screen.getAllByText("First-year target")).toHaveLength(2);
+    expect(screen.getByText(/targets, not verified outcomes/i)).toBeVisible();
+    expect(screen.getByText(/public site does not collect student responses/i)).toBeVisible();
+    expect(screen.getByText(/evidence will be labeled as such when it exists/i)).toBeVisible();
+  });
+
+  it("ends with equal school and partner actions", () => {
+    render(<HomePage />);
+    const closing = screen.getByRole("navigation", { name: "Choose how to take part" });
+    const schools = closing.querySelector<HTMLAnchorElement>('a[href="/schools#inquiry"]');
+    const partners = closing.querySelector<HTMLAnchorElement>('a[href="/partners#inquiry"]');
+
+    expect(schools).toHaveTextContent("For schools");
+    expect(partners).toHaveTextContent("For partners");
+    expect(schools?.className).toBe(partners?.className);
   });
 });

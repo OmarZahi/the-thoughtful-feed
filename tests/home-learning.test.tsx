@@ -10,6 +10,7 @@ describe("homepage learning sections", () => {
     expect(document.querySelector(".lesson-stage")).toHaveAttribute("data-tone", "mint");
     expect(document.querySelector(".lesson-feedback")).toHaveAttribute("aria-live", "polite");
     expect(screen.getByRole("radiogroup", { name: "Choose a first move" })).toBeVisible();
+    expect(screen.getAllByRole("radio")).toHaveLength(2);
 
     fireEvent.click(
       screen.getByRole("radio", {
@@ -31,6 +32,7 @@ describe("homepage learning sections", () => {
     render(<CurriculumConstellation />);
 
     expect(screen.getByText("Emotions, attention, and healthy routines")).toBeVisible();
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
     fireEvent.click(screen.getByRole("tab", { name: "Grades 9–12" }));
     expect(screen.getByText("Self-regulation and intentional technology use")).toBeVisible();
     expect(screen.getByText("Persuasive design and civic media literacy")).toBeVisible();

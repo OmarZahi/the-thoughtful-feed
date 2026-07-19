@@ -8,12 +8,12 @@ const descriptions = [
 
 export function FirstYearGoals() {
   return (
-    <div className="target-band" data-tone="violet">
+    <div className="target-band" data-tone="violet" aria-label="First-year program targets">
       <div className="metric-grid">
         {homeContent.targets.map((target, index) => (
           <article className="metric-item" data-metric key={target.label}>
             <span className="index-label">First-year target</span>
-            <strong>{target.value}</strong>
+            <strong className="metric-item__number">{target.value}</strong>
             <h3>{target.label}</h3>
             <p>{descriptions[index]}</p>
           </article>

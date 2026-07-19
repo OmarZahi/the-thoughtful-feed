@@ -3,10 +3,14 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 describe("homepage client boundary", () => {
-  it("keeps the route server-rendered and removes the neural client root", () => {
-    const source = readFileSync(resolve(process.cwd(), "app/page.tsx"), "utf8");
+  const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
-    expect(source).not.toMatch(/^\s*["']use client["']/m);
-    expect(source).not.toContain("NeuralHome");
+  it("keeps the route server-rendered and limits the homepage to two client islands", () => {
+    expect(read("app/page.tsx")).not.toMatch(/^["']use client["']/);
+    expect(read("components/home/lesson-scenario.tsx")).toMatch(/^["']use client["']/);
+    expect(read("components/home/curriculum-constellation.tsx")).toMatch(
+      /^["']use client["']/,
+    );
+    expect(read("app/page.tsx")).not.toContain("NeuralHome");
   });
 });

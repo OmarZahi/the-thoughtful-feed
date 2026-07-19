@@ -8,6 +8,9 @@ import { homeContent } from "@/content/home";
 export function CurriculumConstellation() {
   return (
     <div className="grade-explorer">
+      <div className="grade-explorer__axis" aria-hidden="true">
+        <span>04–05</span><i /><span>06–08</span><i /><span>09–12</span>
+      </div>
       <Tabs defaultValue={homeContent.gradeBands[0]}>
         <TabsList className="grade-explorer__tabs" aria-label="Curriculum grade band" activateOnFocus>
           {homeContent.gradeBands.map((band) => (
@@ -22,8 +25,8 @@ export function CurriculumConstellation() {
               <table className="curriculum-table">
                 <thead>
                   <tr>
-                    <th scope="col">Capability</th>
-                    <th scope="col">Learning focus</th>
+                    <th scope="col"><span className="coordinate-dot" aria-hidden="true" />Capability</th>
+                    <th scope="col"><span className="coordinate-dot" aria-hidden="true" />Learning focus</th>
                   </tr>
                 </thead>
                 <tbody>

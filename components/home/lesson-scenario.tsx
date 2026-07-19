@@ -10,17 +10,14 @@ export function LessonScenario() {
 
   return (
     <div className="lesson-layout">
-      <article className="lesson-stage" data-tone="mint">
-        <span className="lesson-stage__scribble" aria-hidden="true">
-          ?
-        </span>
-        <div className="lesson-phone">
-          <div className="lesson-phone__top" aria-hidden="true" />
+      <article className="lesson-stage lesson-stage--attention" data-tone="mint">
+        <span className="lesson-stage__orbit" aria-hidden="true" />
+        <span className="lesson-stage__coordinate">01 / Classroom signal</span>
+        <div className="lesson-signal">
+          <span className="lesson-signal__mark" aria-hidden="true">?</span>
           <p className="scenario-panel__prompt">{homeContent.lesson.scenario}</p>
         </div>
-        <span className="lesson-stage__arrow" aria-hidden="true">
-          ↗
-        </span>
+        <span className="lesson-stage__arrow" aria-hidden="true">↗</span>
       </article>
 
       <div className="lesson-control">

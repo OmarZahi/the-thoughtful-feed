@@ -29,16 +29,19 @@ test("server-renders the complete homepage journey", async () => {
 
   const html = await response.text();
   for (const copy of [
-    "Pause. Notice. Choose.",
+    "Your attention has a shape.",
     "Four practical capabilities for life online.",
     "Three questions before the next move.",
     "Practice the pause before it matters.",
     "The focus changes as students grow.",
     "Start focused. Learn carefully.",
     "Schools and partners build the first cohort together.",
+    "The public site does not collect student responses",
+    "Evidence will be labeled as such when it exists.",
   ]) {
     assert.ok(html.includes(copy), `expected homepage to include: ${copy}`);
   }
+  assert.match(html, /data-spatial-scene="attention"/);
   assert.doesNotMatch(
     html,
     /neural-experience|<canvas|repair neurons|fix the frontal cortex|treats? a neurological/i,

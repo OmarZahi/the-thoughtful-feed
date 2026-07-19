@@ -44,7 +44,11 @@ const collaboratorPathway = pathways[2];
 
 export function AudiencePathways() {
   return (
-    <div>
+    <div className="audience-pathways">
+      <p className="audience-pathways__definition">
+        The Thoughtful Feed is an early-stage curriculum program offering practical
+        classroom lessons and facilitated workshops for grades 4–12.
+      </p>
       <div className="audience-grid">
         {primaryPathways.map((pathway, index) => (
           <article
@@ -90,5 +94,19 @@ export function AudiencePathways() {
         ))}
       </div>
     </div>
+  );
+}
+
+export function ClosingPathways() {
+  return (
+    <nav className="closing-pathways" aria-label="Choose how to take part">
+      {primaryPathways.map((pathway) => (
+        <Link className="closing-pathway" href={pathway.href} key={pathway.key}>
+          <span className="rule-index">{pathway.audience}</span>
+          <strong>{pathway.action}</strong>
+          <span aria-hidden="true">↗</span>
+        </Link>
+      ))}
+    </nav>
   );
 }
