@@ -28,9 +28,9 @@ type FormState =
   | { status: "success"; message: string };
 
 type ApiResult = {
-  message?: unknown;
-  formError?: unknown;
-  fieldErrors?: InquiryFieldErrors;
+  message?: string;
+  formError?: string;
+  fieldErrors: InquiryFieldErrors;
 };
 
 const initialValues: Values = {
@@ -58,6 +58,54 @@ const focusOrder: InquiryField[] = [
   "consent",
 ];
 
+const inquiryFields = new Set<InquiryField>([
+  "kind",
+  "name",
+  "role",
+  "email",
+  "organization",
+  "location",
+  "gradeBands",
+  "interest",
+  "message",
+  "consent",
+  "startedAt",
+]);
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype;
+}
+
+function normalizeFieldErrors(value: unknown): InquiryFieldErrors {
+  if (!isPlainObject(value)) return {};
+
+  const entries = Object.entries(value);
+  if (entries.some(([field, error]) => !inquiryFields.has(field as InquiryField) || typeof error !== "string")) {
+    return {};
+  }
+
+  return Object.fromEntries(entries) as InquiryFieldErrors;
+}
+
+function normalizeApiResult(value: unknown): ApiResult {
+  if (!isPlainObject(value)) return { fieldErrors: {} };
+
+  return {
+    message: typeof value.message === "string" ? value.message : undefined,
+    formError: typeof value.formError === "string" ? value.formError : undefined,
+    fieldErrors: normalizeFieldErrors(value.fieldErrors),
+  };
+}
+
+function ProfessionalInquiryBoundary() {
+  return (
+    <div className="inquiry-privacy">
+      <strong>Professional inquiries only.</strong>
+      <p>Do not submit student names, responses, profiles, account details, or social-media information.</p>
+    </div>
+  );
+}
+
 export function InquiryForm({ kind }: { kind: InquiryKind }) {
   const definition = inquiryDefinitions[kind];
   const prefix = `${kind}-inquiry`;
@@ -82,11 +130,14 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
     const field = focusOrder.find((candidate) => fieldErrors[candidate]);
     if (!field) return;
 
-    const target = field === "gradeBands" ? `${id(field)}-0` : id(field);
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>(`[data-inquiry-field="${field}"]`)?.focus() ??
-      document.getElementById(target)?.focus(),
-    );
+    requestAnimationFrame(() => {
+      if (field === "gradeBands" || field === "consent") {
+        document.querySelector<HTMLElement>(`[data-inquiry-field="${field}"]`)?.focus();
+        return;
+      }
+
+      document.getElementById(id(field))?.focus();
+    });
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -99,7 +150,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ kind, ...values, startedAt }),
       });
-      const result = (await response.json().catch(() => ({}))) as ApiResult;
+      const result = normalizeApiResult(await response.json().catch(() => undefined));
 
       if (response.ok && typeof result.message === "string") {
         setState({ status: "success", message: result.message });
@@ -130,6 +181,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
         <p className="index-label">Inquiry received</p>
         <h3>Thank you for introducing yourself.</h3>
         <p>{state.message}</p>
+        <ProfessionalInquiryBoundary />
       </div>
     );
   }
@@ -332,10 +384,7 @@ export function InquiryForm({ kind }: { kind: InquiryKind }) {
           </p>
         ) : null}
       </div>
-      <div className="inquiry-privacy">
-        <strong>Professional inquiries only.</strong>
-        <p>Do not submit student names, responses, profiles, account details, or social-media information.</p>
-      </div>
+      <ProfessionalInquiryBoundary />
       <div className="inquiry-honeypot" aria-hidden="true">
         <label htmlFor={`${prefix}-website`}>Website</label>
         <Input

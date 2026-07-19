@@ -17,6 +17,18 @@ async function fillPartner() {
   return user;
 }
 
+async function fillSchool() {
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText("Full name"), "Jordan Lee");
+  await user.type(screen.getByLabelText("Professional role"), "Program Officer");
+  await user.type(screen.getByLabelText("Work email"), "jordan@example.org");
+  await user.type(screen.getByLabelText("School or district"), "Example School");
+  await user.click(screen.getByRole("combobox", { name: "Area of interest" }));
+  await user.click(screen.getByRole("option", { name: "Founding-school pilot" }));
+  await user.click(screen.getByLabelText("You may use these details to respond to this inquiry."));
+  return user;
+}
+
 describe("InquiryForm", () => {
   it("submits a partner payload and announces stored success", async () => {
     const fetchMock = vi.fn(async () => Response.json({ reference: "11111111-1111-4111-8111-111111111111", message: "Your inquiry is safely received. We’ll be in touch." }, { status: 201 }));
@@ -25,6 +37,9 @@ describe("InquiryForm", () => {
     const user = await fillPartner();
     await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("safely received"));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveFocus());
+    expect(screen.getByText(/do not submit student names, responses, profiles, account details, or social-media information/i)).toBeVisible();
+    expect(document.body).not.toHaveTextContent("11111111-1111-4111-8111-111111111111");
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toMatchObject({ kind: "partner", email: "jordan@example.org", interest: "funding", consent: true });
   });
 
@@ -35,7 +50,80 @@ describe("InquiryForm", () => {
     await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
     await waitFor(() => expect(screen.getByLabelText("Work email")).toHaveFocus());
     expect(screen.getByLabelText("Full name")).toHaveValue("Jordan Lee");
-    expect(screen.getByText("Enter a valid work email address.")).toHaveAttribute("id", expect.stringContaining("email-error"));
+    const error = screen.getByText("Enter a valid work email address.");
+    expect(error).toHaveAttribute("id", "partner-inquiry-email-error");
+    expect(screen.getByLabelText("Work email")).toHaveAttribute("aria-describedby", error.id);
+  });
+
+  it("retains values and shows a generic alert for malformed server field errors", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { name: {} } }, { status: 400 })));
+    render(<InquiryForm kind="partner" />);
+    const user = await fillPartner();
+    await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("could not submit this inquiry"));
+    expect(screen.getByLabelText("Full name")).toHaveValue("Jordan Lee");
+  });
+
+  it("retains values and startedAt when a failed inquiry is retried", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ formError: "Please try again." }, { status: 400 }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<InquiryForm kind="partner" />);
+    const user = await fillPartner();
+    await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Please try again."));
+    await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const [firstRequest, secondRequest] = fetchMock.mock.calls;
+    const firstPayload = JSON.parse(String(firstRequest[1]?.body));
+    const secondPayload = JSON.parse(String(secondRequest[1]?.body));
+    expect(secondPayload).toMatchObject({ name: "Jordan Lee", email: "jordan@example.org" });
+    expect(secondPayload.startedAt).toBe(firstPayload.startedAt);
+  });
+
+  it("retains values and announces a network failure", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("offline"))));
+    render(<InquiryForm kind="partner" />);
+    const user = await fillPartner();
+    await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("could not reach the inquiry service"));
+    expect(screen.getByLabelText("Full name")).toHaveValue("Jordan Lee");
+  });
+
+  it("announces and disables the pending submission state", async () => {
+    let resolveResponse: (response: Response) => void;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => {
+      resolveResponse = resolve;
+    })));
+    render(<InquiryForm kind="partner" />);
+    const user = await fillPartner();
+    await user.click(screen.getByRole("button", { name: "Send partnership inquiry" }));
+    expect(screen.getByRole("button", { name: "Sending inquiry" })).toBeDisabled();
+    expect(screen.getByText("Sending inquiry", { selector: "span[aria-live]" })).toHaveAttribute("aria-live", "polite");
+    resolveResponse!(Response.json({ message: "Your inquiry is safely received." }, { status: 201 }));
+    await waitFor(() => expect(screen.getByRole("status")).toBeVisible());
+  });
+
+  it("focuses the Base UI grade-band control for a grade-band error", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ fieldErrors: { gradeBands: "Choose a grade band." } }, { status: 400 })));
+    render(<InquiryForm kind="school" />);
+    const user = await fillSchool();
+    await user.click(screen.getByRole("button", { name: "Send school inquiry" }));
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: "Grades 4–5" })).toHaveFocus());
+  });
+
+  it("shows grade-band controls only for school inquiries", () => {
+    const { rerender } = render(<InquiryForm kind="school" />);
+    expect(screen.getByRole("checkbox", { name: "Grades 4–5" })).toBeVisible();
+    rerender(<InquiryForm kind="partner" />);
+    expect(screen.queryByRole("checkbox", { name: "Grades 4–5" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the honeypot hidden and out of keyboard navigation", () => {
+    render(<InquiryForm kind="partner" />);
+    const honeypot = document.querySelector(".inquiry-honeypot");
+    const input = honeypot?.querySelector('input[name="website"]');
+    expect(honeypot).toHaveAttribute("aria-hidden", "true");
+    expect(input).toHaveAttribute("tabindex", "-1");
   });
 
   it.each(["school", "partner", "collaborator"] as const)("shows the student-data boundary for %s", (kind) => {
