@@ -175,7 +175,7 @@ test("server-renders the partner support network", async () => {
     assert.ok(html.includes(copy), `expected partners to include: ${copy}`);
   }
   assert.match(html, /id="inquiry"/);
-  assert.match(html, /href="\/contact#partner"/);
+  assert.match(html, /<form[^>]+aria-label="Funder and partner inquiry"/);
   assert.ok(
     html.includes(
       "We will keep 5 pilot schools and 500 students labeled as first-year targets, not achieved impact.",
@@ -267,6 +267,19 @@ test("server-renders every FAQ signal layer in normal document structure", async
   }
 });
 
+test("server-renders every inquiry form at its approved destination", async () => {
+  for (const [pathname, accessibleName] of [
+    ["/schools", "School inquiry"],
+    ["/partners", "Funder and partner inquiry"],
+    ["/contact", "Collaborator inquiry"],
+  ]) {
+    const response = await render(pathname);
+    assert.equal(response.status, 200, pathname);
+    const html = await response.text();
+    assert.match(html, new RegExp(`<form[^>]+aria-label="${accessibleName}"`), pathname);
+  }
+});
+
 test("server-renders three Contact audience portals and their preparation guidance", async () => {
   const response = await render("/contact");
   assert.equal(response.status, 200);
@@ -275,18 +288,15 @@ test("server-renders three Contact audience portals and their preparation guidan
   assert.match(html, /data-spatial-chapter="audience-portals"/);
   assert.match(html, /data-spatial-scene="contact"/);
   assert.equal((html.match(/class="audience-portal"/g) ?? []).length, 3);
-  for (const subject of [
-    "School%20pilot%20inquiry",
-    "Funding%20or%20partnership%20inquiry",
-    "Collaboration%20inquiry",
-  ]) {
-    assert.match(html, new RegExp(`mailto:zahy@sas\\.upenn\\.edu\\?subject=${subject}`));
-  }
+  assert.match(html, /href="\/schools#inquiry"/);
+  assert.match(html, /href="\/partners#inquiry"/);
+  assert.match(html, /href="#collaborate"/);
+  assert.doesNotMatch(html, /mailto:/);
   for (const copy of [
     "Your role and organization",
     "The pathway that interests you",
     "What a useful next conversation would cover",
-    "Future forms will add structured school and partner fields while preserving privacy and avoiding student data.",
+    "Professional inquiries only. Do not submit student names, responses, profiles, account details, or social-media information.",
   ]) {
     assert.ok(html.includes(copy), `expected Contact to include: ${copy}`);
   }

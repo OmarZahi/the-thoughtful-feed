@@ -144,7 +144,7 @@ export default function CurriculumPage() {
         title="Help shape a curriculum schools can use."
         body="Educators and school leaders can inform the founding framework."
         primaryLabel="Start a curriculum conversation"
-        primaryHref="/contact#school"
+        primaryHref="/schools#inquiry"
         secondaryLabel="Explore school pilots"
         secondaryHref="/schools"
       />

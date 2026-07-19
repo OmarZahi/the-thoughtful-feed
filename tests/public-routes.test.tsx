@@ -194,20 +194,25 @@ describe("public routes", () => {
     expect(screen.getByText(/initial framework serves grades 4–12/i)).toBeVisible();
   });
 
-  it("keeps contact pathways mailto-based", () => {
+  it("places each tailored inquiry in its approved route", () => {
+    const school = render(<SchoolsPage />);
+    expect(screen.getByRole("form", { name: "School inquiry" })).toBeVisible();
+    expect(document.querySelector("#inquiry")).toContainElement(screen.getByRole("form", { name: "School inquiry" }));
+    school.unmount();
+
+    const partner = render(<PartnersPage />);
+    expect(screen.getByRole("form", { name: "Funder and partner inquiry" })).toBeVisible();
+    partner.unmount();
+
     render(<ContactPage />);
-    expect(screen.getByRole("link", { name: "Email about a school pilot" })).toHaveAttribute(
-      "href",
-      expect.stringMatching(/^mailto:zahy@sas\.upenn\.edu\?subject=/),
-    );
-    expect(screen.getByRole("link", { name: "Email about partnership" })).toHaveAttribute(
-      "href",
-      "mailto:zahy@sas.upenn.edu?subject=Funding%20or%20partnership%20inquiry",
-    );
-    expect(screen.getByRole("link", { name: "Email about collaborating" })).toHaveAttribute(
-      "href",
-      "mailto:zahy@sas.upenn.edu?subject=Collaboration%20inquiry",
-    );
+    expect(screen.getByRole("form", { name: "Collaborator inquiry" })).toBeVisible();
+    expect(screen.getByRole("link", { name: /school inquiry/i })).toHaveAttribute("href", "/schools#inquiry");
+    expect(screen.getByRole("link", { name: /partnership inquiry/i })).toHaveAttribute("href", "/partners#inquiry");
+  });
+
+  it("removes mailto inquiry actions", () => {
+    render(<ContactPage />);
+    expect(document.querySelector('a[href^="mailto:"]')).not.toBeInTheDocument();
   });
 
   it("reserves honest spaces for partners and trust signals", () => {
@@ -238,10 +243,8 @@ describe("public routes", () => {
     for (const stage of ["Build", "Deliver", "Learn", "Improve"]) {
       expect(screen.getByText(stage)).toBeVisible();
     }
-    expect(container.querySelector("#inquiry")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Start a partner conversation" })).toHaveAttribute(
-      "href",
-      "/contact#partner",
+    expect(container.querySelector("#inquiry")).toContainElement(
+      screen.getByRole("form", { name: "Funder and partner inquiry" }),
     );
 
     const source = readFileSync(resolve(process.cwd(), "app/partners/page.tsx"), "utf8");
@@ -317,7 +320,7 @@ describe("public routes", () => {
     expect(source).toContain("<Accordion>");
   });
 
-  it("renders three equal contact portals with exact mailto subjects and preparation guidance", () => {
+  it("renders three equal contact portals with inquiry destinations and preparation guidance", () => {
     const { container } = render(<ContactPage />);
 
     expect(container.querySelector('[data-spatial-chapter="audience-portals"]')).toBeInTheDocument();
@@ -326,18 +329,9 @@ describe("public routes", () => {
     for (const portal of container.querySelectorAll(".audience-portal")) {
       expect(portal.tagName).toBe("SECTION");
     }
-    expect(screen.getByRole("link", { name: "Email about a school pilot" })).toHaveAttribute(
-      "href",
-      "mailto:zahy@sas.upenn.edu?subject=School%20pilot%20inquiry",
-    );
-    expect(screen.getByRole("link", { name: "Email about partnership" })).toHaveAttribute(
-      "href",
-      "mailto:zahy@sas.upenn.edu?subject=Funding%20or%20partnership%20inquiry",
-    );
-    expect(screen.getByRole("link", { name: "Email about collaborating" })).toHaveAttribute(
-      "href",
-      "mailto:zahy@sas.upenn.edu?subject=Collaboration%20inquiry",
-    );
+    expect(screen.getByRole("link", { name: "Open the school inquiry" })).toHaveAttribute("href", "/schools#inquiry");
+    expect(screen.getByRole("link", { name: "Open the partnership inquiry" })).toHaveAttribute("href", "/partners#inquiry");
+    expect(screen.getByRole("link", { name: "Introduce yourself" })).toHaveAttribute("href", "#collaborate");
     for (const item of [
       "Your role and organization",
       "The pathway that interests you",
@@ -347,7 +341,7 @@ describe("public routes", () => {
     }
     expect(
       screen.getByText(
-        "Future forms will add structured school and partner fields while preserving privacy and avoiding student data.",
+        "Professional inquiries only. Do not submit student names, responses, profiles, account details, or social-media information.",
       ),
     ).toBeVisible();
   });

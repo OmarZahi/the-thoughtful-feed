@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CtaBanner } from "@/components/cta-banner";
+import { InquiryForm } from "@/components/forms/inquiry-form";
 import { FutureModule } from "@/components/future-module";
 import { SectionHeading } from "@/components/section-heading";
 import { SpatialHero } from "@/components/spatial/spatial-hero";
@@ -91,17 +91,18 @@ export default function SchoolsPage() {
         </div>
       </section>
 
-      <div id="inquiry">
-        <CtaBanner
-          title="Could your school be one of the first five?"
-          body="Prepare your role, school or district, location, relevant grade bands, and the reason for your interest."
-          primaryLabel="Start a school conversation"
-          primaryHref="/contact#school"
-          secondaryLabel="Read the curriculum"
-          secondaryHref="/curriculum"
-          tone="mint"
-        />
-      </div>
+      <section className="section-block inquiry-chapter" data-tone="yellow" id="inquiry">
+        <div className="site-shell inquiry-layout">
+          <div className="inquiry-layout__intro">
+            <SectionHeading
+              index="05 / Inquiry"
+              title="Could your school be one of the first five?"
+              body="Share the context needed for a focused founding-pilot conversation."
+            />
+          </div>
+          <InquiryForm kind="school" />
+        </div>
+      </section>
     </main>
   );
 }

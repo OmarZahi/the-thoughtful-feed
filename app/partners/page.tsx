@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CtaBanner } from "@/components/cta-banner";
+import { InquiryForm } from "@/components/forms/inquiry-form";
 import { FutureModule } from "@/components/future-module";
 import { SectionHeading } from "@/components/section-heading";
 import { SpatialHero } from "@/components/spatial/spatial-hero";
@@ -98,17 +98,17 @@ export default function PartnersPage() {
         </div>
       </section>
 
-      <div id="inquiry">
-        <CtaBanner
-          title="Help make responsible development possible."
-          body="Prepare your organization, area of interest, and the support or expertise you may contribute."
-          primaryLabel="Start a partner conversation"
-          primaryHref="/contact#partner"
-          secondaryLabel="Review our targets"
-          secondaryHref="/impact"
-          tone="coral"
-        />
-      </div>
+      <section className="section-block inquiry-chapter" data-tone="coral" id="inquiry">
+        <div className="site-shell inquiry-layout">
+          <div className="inquiry-layout__intro">
+            <SectionHeading
+              index="05 / Inquiry"
+              title="Help make responsible development possible."
+            />
+          </div>
+          <InquiryForm kind="partner" />
+        </div>
+      </section>
     </main>
   );
 }

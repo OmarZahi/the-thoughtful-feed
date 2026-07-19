@@ -100,7 +100,7 @@ export default function ImpactPage() {
         title="Help build evidence responsibly."
         body="We welcome partners who care about useful evaluation, honest limitations, and student privacy."
         primaryLabel="Discuss research or funding"
-        primaryHref="/contact#partner"
+        primaryHref="/partners#inquiry"
       />
     </main>
   );
