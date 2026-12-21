@@ -1,10 +1,14 @@
 # The Thoughtful Feed
 
+[Try the interactive lesson](https://omarzahi.github.io/the-thoughtful-feed/) · [Lesson source](components/home/lesson-scenario.tsx) · [Standalone demo source](https://github.com/OmarZahi/the-thoughtful-feed/blob/gh-pages/index.html)
+
 A classmate posts an embarrassing photo and asks everyone to share it before it disappears. What would you do first?
 
 The Thoughtful Feed turns situations like this into interactive media literacy lessons for grades 4–12. Students can choose a response and see how urgency, consent, and peer pressure affect that decision. Schools and partners can explore the curriculum and request a workshop.
 
 ![The Thoughtful Feed homepage with its Notice, Question, and Choose prompts](docs/images/preview.jpg)
+
+The standalone demo uses the same scenario and feedback as the Next.js app. Choices stay in the browser.
 
 ## Inside the application
 
